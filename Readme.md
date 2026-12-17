@@ -94,7 +94,7 @@ Filenames, source comments and saved outputs retain earlier numbering. The origi
 | Section 4.2, individual pairings in Table 9 | Measured and predicted success rates for all four pairings at nine structure sizes | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | [Paired results and estimates](Results/5r_AES_distinguishers/combined_four/paired_summary.csv), all nine rows |
 | Section 4.2, comparison with Yan et al. | 61.8% for the compound-Poisson model and 73% for the simple Poisson model on the original structure of Yan et al. | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "Yan et al.'s CP" |
 | Table 9, first three pairings (Sections 4.2 and 4.3) | three pairings on one structure, their union and measured success rates; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; original predictions and supplementary false-positive estimates: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
-| Table 9, four pairings (Sections 4.2 and 4.3) | n_z = 2 on the same structures, both measured unions and the common time estimate | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
+| Table 9, four pairings (Sections 4.2 and 4.3) | n_z = 2 on the same structures and measured success rates for both unions | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
 | Additional results for Section 4.3 | For the original three pairings, `E[M_q^(1)]` = 1019.94 for n_z = 1 on {5, 15} and time 2^27.18 and 2^27.87; 1.1 false positives expected in the 10-round run; model bound 0.88 of a pairing n_z = 1 in one structure; about 2^27.8 plaintexts for 90% with n_z = 0 | `model/rho_pairing_c.py`; `model/cpoisson_model.py`; `tools/aggregate_combined.py` | `Codes/model/data/rho_pairing_c.json`; `Codes/model/data/cpoisson_results.txt`, sections (4) and (5); current observed hits in `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt` |
 | Table 10 (Section 5.2) | ACP success probabilities and model predictions; about 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2 text) | `5r_AES_distinguishers/acp_all`; `model/acp_budget_sim.py` (n_z = 1, 0) and `acp_nz2()` in `model/cpoisson_model.py` (n_z = 2) | `Results/5r_AES_distinguishers/acp_all_2p2332.txt`; model values in `Codes/model/data/cpoisson_results.txt`, section (2b) |
 | Section 5.1 text | n_z = 0 with 2^5.4 base structures, 2^23.4 adaptive partner queries and 2^23.7 in total; n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures of about 2^23.65 plaintexts, 2^30.15 in total, with 2^16 q of about 1.2, 0.71 and about 1/89 per base structure | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, sections (2b) and (6) |
@@ -488,8 +488,8 @@ observed proportions are 0.015, 0.631 and 0.638.
 
 #### Cost and false-positive estimates
 
-Tables 1 and 9 use the same time estimates. The CSV includes gains and
-false-positive estimates for all nine sizes as supplementary information.
+Table 1 reports the estimated cost for the two selected structure sizes.
+The CSV includes time estimates, gains and false-positive estimates for all nine sizes.
 
 The cost and false-positive columns of `paired_summary.csv` use the input sizes in the trial
 headers. `plaintexts` is their product. The measured success rates come
