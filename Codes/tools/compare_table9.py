@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Validate the 5-round Table 9 replay, compare with the original three
-pairings trial for trial, and print an exact, paired summary as CSV.
+pairings trial for trial, and report measured success rates, estimated
+costs and random-permutation false-positive probabilities as CSV.
 
 Inputs are separate from combined/. A replay file can contain any number
 of complete chunks. An incomplete, duplicate, or mismatched run is rejected.
 """
 import argparse
 import csv
+import math
 import re
 import sys
 from pathlib import Path
@@ -18,7 +20,9 @@ HEADER = re.compile(
     r'# cp_table9_four (s\d+) s0=(\d+) s1=(\d+) s2=(\d+) '
     r'rounds=5 seed=42 t_start=(\d+) trials=(\d+)')
 COLUMNS = ('group','trials','nz1_0_10','nz1_5_15','nz0','nz2','union3',
-           'overlap_with_nz2','added','union4','p_nz2','p_union3','p_union4','gain_pp')
+           'overlap_with_nz2','added','union4','p_nz2','p_union3','p_union4','gain_pp',
+           'plaintexts','log2_time_E','fp3_est','fp4_est','log2_fp3','log2_fp4',
+           'expected_extra_partner_checks')
 
 
 def require(ok, message):
@@ -46,8 +50,8 @@ def baseline():
     return old,grids
 
 
-def match(files, complete=True):
-    old, grids = baseline()
+def match(files, complete=True, reference=None):
+    old, grids = baseline() if reference is None else reference
     replay = {}
     for path in files:
         with Path(path).open(encoding='ascii') as f:
@@ -73,7 +77,28 @@ def match(files, complete=True):
     return replay
 
 
-def summarize(replay):
+def estimates(grid):
+    """Tables 1 and 9. These estimates use the grid, not measured success rates."""
+    joint, s5, s15 = grid
+    n = joint * s5 * s15
+    # Each choice of two values per factor gives two candidates for n_z=0.
+    nz0 = 2 * math.comb(joint, 2) * math.comb(s5, 2) * math.comb(s15, 2)
+    # For either n_z=1 test and for n_z=2, both joint cells must differ.
+    eligible = nz0 * (255 ** 2 / (2 ** 16 - 1))
+    # Four possible inverse diagonals. Each of two pairs must collide.
+    fp3 = -math.expm1(-(nz0 + 2 * eligible) * 2 ** -62)
+    fp4 = -math.expm1(-(nz0 + 3 * eligible) * 2 ** -62)
+    # Section 4.1 counts encryption and table construction for both unions.
+    # A full scan also checks each eligible colliding pair against its partner.
+    # Either pair can come first on each of the four inverse diagonals.
+    extra = 2 * 4 * eligible * 2 ** -32
+    return (n, f'{math.log2(1.8 * n):.9f}', f'{fp3:.12f}', f'{fp4:.12f}',
+            f'{math.log2(fp3):.9f}', f'{math.log2(fp4):.9f}', f'{extra:.3f}')
+
+
+def summarize(replay, grids=None):
+    if grids is None:
+        grids = baseline()[1]
     for g in GROUPS:
         rows = [v for (group,t),v in replay.items() if group==g]
         if not rows:
@@ -86,14 +111,15 @@ def summarize(replay):
         four = sum(any(row[:3]) or row[10]>0 for row in rows)
         require(three+added==four and both+added==d, g+': inconsistent union')
         yield (g,n,a,c,b,d,three,both,added,four, f'{d/n:.6f}',
-               f'{three/n:.6f}',f'{four/n:.6f}',f'{100*added/n:.6f}')
+               f'{three/n:.6f}',f'{four/n:.6f}',f'{100*added/n:.6f}', *estimates(grids[g]))
 
 
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory',nargs='?',type=Path,default=ROOT/'combined_four')
     args = parser.parse_args()
-    matched = match(sorted(args.directory.glob('*.txt')))
+    reference = baseline()
+    matched = match(sorted(args.directory.glob('*.txt')), reference=reference)
     writer = csv.writer(sys.stdout,lineterminator='\n')
     writer.writerow(COLUMNS)
-    writer.writerows(summarize(matched))
+    writer.writerows(summarize(matched, reference[1]))
