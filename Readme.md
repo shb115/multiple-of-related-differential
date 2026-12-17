@@ -63,7 +63,7 @@ Results/                  Experiment outputs reported in the paper.
   5r_small_AES_dedup/     Individual counts, cross-checks and summaries for small-AES.
   5r_AES_N32/             Raw per-structure counts for n_z = 2, 1, 0 (5 and 10 rounds);
                           n_z = 2 witness note and full audit of trial 478.
-  5r_AES_distinguishers/  CP and ACP runs for Section 4.2 and Table 10.
+  5r_AES_distinguishers/  CP results for Table 9, earlier CP runs and ACP results for Table 10.
     combined/             Per-chunk runs of cp_nz012 / cp_nz012f for Table 9, their
                           original AGGREGATE.txt (300 trials), expanded
                           AGGREGATE_1000.txt, and cross-checks verify_*.txt.
@@ -91,10 +91,10 @@ Filenames, source comments and saved outputs retain earlier numbering. The origi
 | Table 7 (Section 3.4) | observed mean collision count M_q and expected number of collisions E[M_q] under the model, counted separately for each inverse diagonal; the Random column gives the uniform-permutation expectation | the count programs above; `tools/summarize_counts.py` | the result files above; the line `random-perm model E[M_q]` of `summarize_counts.py`; `Results/expected_count/table5_w{4,8}.json`, field `E` (= E[M_q]), for the 5-round model column |
 | Additional verification for Section 3.4 | `floor(M_q / bundle)` is an upper bound, not a direct bundle measurement. Witnesses and a direct count in trial 478 establish `N_q=M_q`, `sum(A)=6`, and `sum(B)=69` for all 700 AES `n_z=2` structures | `tools/summarize_counts.py`; `5r_AES_N32/find_case1_witness_nz2.c`; `5r_AES_N32/count_quartets_nz2_audit.c`; `model/cpoisson_model.py` | [Quartet and bundle verification](Results/5r_AES_N32/case1_witness_nz2_5r.md); [trial 478 audit](Results/5r_AES_N32/audit_trial_478.tsv); `Codes/model/data/cpoisson_results.txt`, section (3) |
 | Section 4.1 text | a candidate of 5-round AES is valid with probability 2^-62 times 2^10.04, 2^10.02, 2^9.60 for n_z = 2, 1, 0; the mean of rho over all base pairs is 1 to within 10^-5 | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block `constants`, lines "(Section 4.1)" |
-| Section 4.2 | CP success probabilities and model predictions | `5r_AES_distinguishers/cp_nz01`, `cp_nz2`; `model/cpoisson_model.py` | `Results/5r_AES_distinguishers/cp_*.txt`; `Codes/model/data/cpoisson_results.txt`, section (2) |
-| Additional results for Section 4.2 | q = 2^-9.98 and 2^-9.61 of the two product grids; all six single-pairing predictions within 1.4 standard errors; Poisson 0.64 and 0.73 for n_z = 1 more than three standard errors above the measured values; 61.8% of the model on the grid of Yan et al., against 73% for a Poisson count | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "(i)-(iv)", section (2) (columns P_cpois, Poisson, z_cp, z_Poi) and block "Yan et al.'s CP" |
-| Table 9, first three pairings (Section 4.3) | three pairings on one structure, their union and measured success rates; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; original predictions and supplementary false-positive estimates: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
-| Table 9, four pairings (Section 4.3) | n_z = 2 on the same structures, both measured unions and the common time estimate | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
+| Section 4.2, individual pairings in Table 9 | Measured and predicted success rates for all four pairings at nine structure sizes | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | [Paired results and estimates](Results/5r_AES_distinguishers/combined_four/paired_summary.csv), all nine rows |
+| Section 4.2, comparison with Yan et al. | 61.8% for the compound-Poisson model and 73% for the simple Poisson model on the original structure of Yan et al. | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "Yan et al.'s CP" |
+| Table 9, first three pairings (Sections 4.2 and 4.3) | three pairings on one structure, their union and measured success rates; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; original predictions and supplementary false-positive estimates: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
+| Table 9, four pairings (Sections 4.2 and 4.3) | n_z = 2 on the same structures, both measured unions and the common time estimate | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
 | Additional results for Section 4.3 | For the original three pairings, `E[M_q^(1)]` = 1019.94 for n_z = 1 on {5, 15} and time 2^27.18 and 2^27.87; 1.1 false positives expected in the 10-round run; model bound 0.88 of a pairing n_z = 1 in one structure; about 2^27.8 plaintexts for 90% with n_z = 0 | `model/rho_pairing_c.py`; `model/cpoisson_model.py`; `tools/aggregate_combined.py` | `Codes/model/data/rho_pairing_c.json`; `Codes/model/data/cpoisson_results.txt`, sections (4) and (5); current observed hits in `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt` |
 | Table 10 (Section 5.2) | ACP success probabilities and model predictions; about 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2 text) | `5r_AES_distinguishers/acp_all`; `model/acp_budget_sim.py` (n_z = 1, 0) and `acp_nz2()` in `model/cpoisson_model.py` (n_z = 2) | `Results/5r_AES_distinguishers/acp_all_2p2332.txt`; model values in `Codes/model/data/cpoisson_results.txt`, section (2b) |
 | Section 5.1 text | n_z = 0 with 2^5.4 base structures, 2^23.4 adaptive partner queries and 2^23.7 in total; n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures of about 2^23.65 plaintexts, 2^30.15 in total, with 2^16 q of about 1.2, 0.71 and about 1/89 per base structure | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, sections (2b) and (6) |
@@ -286,10 +286,10 @@ values `n_z = 0, 1, 2` on AES (`w = 8`) with the AES-128 key schedule.
 
 | Program | Setting | Pairings | Paper |
 |---|---|---|---|
-| `cp_nz01` | CP, one fixed structure | n_z=0, n_z=1 on {0,10} | Section 4.2 |
-| `cp_nz2`  | CP, one fixed structure | n_z=2 | Section 4.2 |
-| `cp_nz012` (`cp_nz012f`: AES-NI build; same `T` lines and `# P_find` footer, only the program name in the header line differs) | CP, one fixed structure | n_z=1 on {0,10} (Yan et al.), n_z=1 on {5,15}, n_z=0, and their union | Section 4.3 |
-| `cp_table9_four` | CP, five rounds on the same structure | the same three pairings and n_z=2 | Section 4.3 |
+| `cp_nz01` | CP, one fixed structure | n_z=0, n_z=1 on {0,10} | Earlier two-size comparison |
+| `cp_nz2`  | CP, one fixed structure | n_z=2 | Earlier two-size comparison |
+| `cp_nz012` (`cp_nz012f`: AES-NI build; same `T` lines and `# P_find` footer, only the program name in the header line differs) | CP, one fixed structure | n_z=1 on {0,10} (Yan et al.), n_z=1 on {5,15}, n_z=0, and their union | Sections 4.2 and 4.3 |
+| `cp_table9_four` | CP, five rounds on the same structure | the same three pairings and n_z=2 | Sections 4.2 and 4.3 |
 | `acp_all` | ACP (adaptive queries) | n_z=0, 1, 2 (one per run) | Section 5.2 |
 
 ```sh
@@ -316,7 +316,9 @@ counters (base collisions, partner-pair checks, and the per-quartet rate
 | `cp_nz2_2p272.txt`   | CP, n_z=2, one structure of about 2^27.20 plaintexts, 300 trials |
 | `acp_all_2p2332.txt` | ACP, n_z=0/1/2 at data complexities 2^22 and 2^23.32, 300 trials, seed 2024 |
 
-The CP files for Section 4.2 were produced by
+The four CP files above record the earlier comparison at two structure sizes.
+The `cp_nz2` runs sampled cells 5 and 15 jointly. Table 9 uses separate
+samples for these cells in all four pairings. The original commands were
 
 ```sh
 ./cp_nz01 11664 108 108 5 300 42 > cp_nz01_2p27.txt
@@ -345,7 +347,7 @@ lines only (`ACP nz=...`, `AES ...`, `  n_z=...: P_find=...`,
 single-threaded ACP run of 300 trials takes under a minute for n_z = 1 at
 2^22 and about 6 minutes for n_z = 2 at 2^23.32.
 
-#### Three pairings on one structure (Section 4.3)
+#### Three pairings on one structure (Table 9)
 
 `cp_nz012` extends `cp_nz01` by the pairing n_z = 1 on {5, 15} (base pairs
 that differ at cells 5 and 15, partner pairs that change cells 0 and 10) and
@@ -445,11 +447,11 @@ that collisions occur on these small 4- and 5-round grids.
 
 ### Paired comparison of three and four pairings (Table 9)
 
-The nine five-round groups above use the original keys and structures
+Section 4.2 compares the four individual pairings at all nine structure sizes.
+Section 4.3 compares the two unions on the same trials. All four pairings
+use the same keys and structures
 (seed 42, trials 0-999 for `s2633` and 0-299 for each other group).
-The fourth pairing tests n_z = 2 on the same plaintexts. Cells {0,10}
-are sampled jointly and cells 5 and 15 separately. Section 4.2 instead
-samples {5,15} jointly for its separate n_z = 2 experiment.
+For each trial, cells 0 and 10 are sampled jointly and cells 5 and 15 separately.
 
 Run the following from the artifact root to check the stored logs.
 
@@ -469,11 +471,6 @@ which the fourth pairing and at least one of the first three succeeded.
 `union4 = union3 + added` and `gain_pp = 100 * added / trials`.
 
 #### Predictions in Table 9
-
-All four tests use the same sampled sets, including the fourth test for
-n_z = 2. Cells 0 and 10 are sampled jointly, and cells 5 and 15 separately.
-The single-pairing n_z = 2 experiment in Section 4.2 samples cells 5 and 15
-jointly and has a different retention probability.
 
 The six `pred_` columns give the four individual predictions in paper order,
 followed by the predictions for the first three and all four pairings.
@@ -560,7 +557,7 @@ The times were measured on a 20-core WSL machine.  `cpoisson_model.py` reads
 the four JSON files above; `data/table5_w{4,8}.json` and `data/table3_w8.json`;
 the measured files `data/5r_nz{0,1,2}.txt`, `data/raw_nz{0,1,2}_5r.txt`,
 `data/cp_nz01_2p27.txt`, `data/cp_nz01_2p272.txt`, `data/cp_nz2_2p27.txt`,
-`data/cp_nz2_2p272.txt` and `data/acp_all_2p2332.txt`; and the Section 4.3
+`data/cp_nz2_2p272.txt` and `data/acp_all_2p2332.txt`; and the Table 9
 chunks under `Results/5r_AES_distinguishers/combined/`.  (`eps_split.py` and
 `acp_budget_sim.py` also read `data/table5_w*.json`.)  Every
 `data/table*.json` file and every measured `data/*.txt` file is a verbatim
@@ -574,15 +571,15 @@ from the committed JSON files in the last digit of a float.  The sections of
 
 | Section of `cpoisson_results.txt` | Paper |
 |---|---|
-| `(i)-(iv)` | inclusion probability q of the product grids (Section 4.2: 2^-9.98 at 2^27.02 and 2^-9.61 at 2^27.20), q of the A_0 x A_1 grids of Yan et al., and the per-member q and the bundle-hit probability h of one ACP base structure for n_z = 1 and 0 (used by the ACP model of section (2b)) |
-| `constants` | `E[M_q^(1)]`, `E[M_q^(2)]` and the corresponding mean bundle count mu_b for the pairings in Table 6. For the pairing n_z = 1 on {5, 15} (Section 4.3), `E[M_q^(1)]` = 1019.94. The output also gives the Section 4.1 factors over 2^-62 and the mean rho over the base pairs. |
-| (2) | single-pairing model estimates (P_cpois), the Poisson column and the z-scores (Section 4.2: all six predictions within 1.33 standard errors; Poisson 0.64 and 0.73 for n_z = 1 at z = -3.85 and -3.56) |
+| `(i)-(iv)` | inclusion probability q of the product grids (earlier two-size comparison, 2^-9.98 at 2^27.02 and 2^-9.61 at 2^27.20), q of the A_0 x A_1 grids of Yan et al., and the per-member q and the bundle-hit probability h of one ACP base structure for n_z = 1 and 0 (used by the ACP model of section (2b)) |
+| `constants` | `E[M_q^(1)]`, `E[M_q^(2)]` and the corresponding mean bundle count mu_b for the pairings in Table 6. For the pairing n_z = 1 on {5, 15} (Table 9), `E[M_q^(1)]` = 1019.94. The output also gives the Section 4.1 factors over 2^-62 and the mean rho over the base pairs. |
+| (2) | single-pairing model estimates (P_cpois), the Poisson column and the z-scores (earlier two-size comparison, all six predictions within 1.33 standard errors; Poisson 0.64 and 0.73 for n_z = 1 at z = -3.85 and -3.56) |
 | block "Yan et al.'s CP" | 61.8% on the grid of Yan et al., Poisson 73% (Section 4.2) |
 | (2b) | model column of Table 10 and the ACP of Yan et al. (Section 5.2); 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2); n_z = 0 budget of 2^5.4 base structures, 2^23.4 partner queries, 2^23.7 in total (Section 5.1) |
 | (3) | standard deviations of the count over a full structure and bundle totals (Section 3.4) |
 | (4) | model predictions for the first three pairings in Table 9 and their supplementary false-positive estimates; block "data N (proportional grid, one structure) for a target P_find": the size at which the model reaches a target success probability on a proportional grid (Section 4.3: 2^27.82 for 90% with n_z = 0, a pairing n_z = 1 saturates at 0.879; the union reaches 63% at 2^26.33 and exactly 90% at 2^27.00, against 0.904 on the 2^27.02 run grid) |
 | (4b) | model predictions for the first three pairings in Table 9 against the original 300-trial measurements with z-scores, largest deviations, time 1.8 N_s, false positives of the 10-round run (Section 4.3) |
-| (5) | saturation bound 0.88 of a pairing n_z = 1 in one structure, measured 0.89 (Section 4.3) |
+| (5) | saturation bound 0.88 of a pairing n_z = 1 in one structure, measured 0.89 (additional result) |
 | (6) | n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures, 2^30.15 (Section 5.1); at the optimum M = 2^23.655: 2^16 q = 1.24, h = 0.71 and 1/88.8 per base structure (Section 5.1, which rounds M to 2^23.7) |
 
 ### Summaries
