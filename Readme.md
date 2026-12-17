@@ -78,7 +78,7 @@ Filenames, source comments and saved outputs retain earlier numbering. The origi
 
 | Paper | Content | Code | Result |
 |---|---|---|---|
-| Table 1 (Section 1), rows from Section 4.3 | Measured success rates for three and four pairings, estimated time and random-permutation false-positive probabilities | `tools/compare_table9.py` | [Paired results and estimates](Results/5r_AES_distinguishers/combined_four/paired_summary.csv), rows `s2633` and `s2702` |
+| Table 1 (Section 1), rows from Section 4.3 | Measured success rates and estimated time for three and four pairings | `tools/compare_table9.py` | [Paired results and estimates](Results/5r_AES_distinguishers/combined_four/paired_summary.csv), rows `s2720`, `s2702` and `s2633` |
 | Table 9, model predictions | Predicted success probabilities for each of the four pairings and both unions | `model/cpoisson_model.py` and `tools/compare_table9.py` | `Codes/model/data/cpoisson_results.json` and the six `pred_` columns of [paired_summary.csv](Results/5r_AES_distinguishers/combined_four/paired_summary.csv) |
 | Section 2.2 | exhaustive check that Table 2 is complete for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode*.txt` |
 | Lemma 6 (Section 3.1) | trail counts 4(2^w-1), 3(2^w-1) and 2^w-1, checked exhaustively for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode{0,1}.txt`, lines "(unordered triples = Lemma 7 count)" (w = 8: 1020, 765, 255) |
@@ -491,8 +491,7 @@ observed proportions are 0.015, 0.631 and 0.638.
 
 #### Cost and false-positive estimates
 
-Tables 1 and 9 share the time estimate. Table 1 reports false-positive
-estimates for two structure sizes. The CSV retains the gains and
+Tables 1 and 9 use the same time estimates. The CSV includes gains and
 false-positive estimates for all nine sizes as supplementary information.
 
 The cost and false-positive columns of `paired_summary.csv` use the input sizes in the trial
