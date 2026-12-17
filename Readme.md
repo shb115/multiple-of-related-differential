@@ -79,7 +79,7 @@ Filenames, source comments and saved outputs retain earlier numbering. The origi
 | Paper | Content | Code | Result |
 |---|---|---|---|
 | Table 1 (Section 1), rows from Section 4.3 | Measured success rates for three and four pairings, estimated time and random-permutation false-positive probabilities | `tools/compare_table9.py` | [Paired results and estimates](Results/5r_AES_distinguishers/combined_four/paired_summary.csv), rows `s2633` and `s2702` |
-| Section 4.3, model predictions | The three-pairing predictions are 0.6313 and 0.9044. They appear in parentheses in Table 9. | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, sections (4) and (4b). The original 300-trial measurements are retained in the saved model output. |
+| Table 9, model predictions | Predicted success probabilities for each of the four pairings and both unions | `model/cpoisson_model.py` and `tools/compare_table9.py` | `Codes/model/data/cpoisson_results.json` and the six `pred_` columns of [paired_summary.csv](Results/5r_AES_distinguishers/combined_four/paired_summary.csv) |
 | Section 2.2 | exhaustive check that Table 2 is complete for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode*.txt` |
 | Lemma 6 (Section 3.1) | trail counts 4(2^w-1), 3(2^w-1) and 2^w-1, checked exhaustively for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode{0,1}.txt`, lines "(unordered triples = Lemma 7 count)" (w = 8: 1020, 765, 255) |
 | Table 5 (Section 3.2) | weights at P/Z_1 and at X_2 of the three base pairs of Families A and B | `table2_search/lemma7_search.c` | the same files, lines "(input zero set: wt_in -> wt_out of MC)": Family A {}: 4 -> 2, {0,2} and {1,3}: 2 -> 3; Family B {0} and {2}: 3 -> 2, {1,3}: 2 -> 4 |
@@ -92,9 +92,9 @@ Filenames, source comments and saved outputs retain earlier numbering. The origi
 | Additional verification for Section 3.4 | `floor(M_q / bundle)` is an upper bound, not a direct bundle measurement. Witnesses and a direct count in trial 478 establish `N_q=M_q`, `sum(A)=6`, and `sum(B)=69` for all 700 AES `n_z=2` structures | `tools/summarize_counts.py`; `5r_AES_N32/find_case1_witness_nz2.c`; `5r_AES_N32/count_quartets_nz2_audit.c`; `model/cpoisson_model.py` | [Quartet and bundle verification](Results/5r_AES_N32/case1_witness_nz2_5r.md); [trial 478 audit](Results/5r_AES_N32/audit_trial_478.tsv); `Codes/model/data/cpoisson_results.txt`, section (3) |
 | Section 4.1 text | a candidate of 5-round AES is valid with probability 2^-62 times 2^10.04, 2^10.02, 2^9.60 for n_z = 2, 1, 0; the mean of rho over all base pairs is 1 to within 10^-5 | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block `constants`, lines "(Section 4.1)" |
 | Section 4.2 | CP success probabilities and model predictions | `5r_AES_distinguishers/cp_nz01`, `cp_nz2`; `model/cpoisson_model.py` | `Results/5r_AES_distinguishers/cp_*.txt`; `Codes/model/data/cpoisson_results.txt`, section (2) |
-| Section 4.2 text | q = 2^-9.98 and 2^-9.61 of the two product grids; all six single-pairing predictions within 1.4 standard errors; Poisson 0.64 and 0.73 for n_z = 1 more than three standard errors above the measured values; 61.8% of the model on the grid of Yan et al., against 73% for a Poisson count | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "(i)-(iv)", section (2) (columns P_cpois, Poisson, z_cp, z_Poi) and block "Yan et al.'s CP" |
-| Table 9, first three pairings (Section 4.3) | three pairings on one structure, their union and estimated false positives; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; model columns and false positives: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
-| Table 9, four pairings (Section 4.3) | n_z = 2 on the same structures, measured unions and gains, common time estimate and separate false-positive estimates | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
+| Additional results for Section 4.2 | q = 2^-9.98 and 2^-9.61 of the two product grids; all six single-pairing predictions within 1.4 standard errors; Poisson 0.64 and 0.73 for n_z = 1 more than three standard errors above the measured values; 61.8% of the model on the grid of Yan et al., against 73% for a Poisson count | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "(i)-(iv)", section (2) (columns P_cpois, Poisson, z_cp, z_Poi) and block "Yan et al.'s CP" |
+| Table 9, first three pairings (Section 4.3) | three pairings on one structure, their union and measured success rates; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; original predictions and supplementary false-positive estimates: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
+| Table 9, four pairings (Section 4.3) | n_z = 2 on the same structures, both measured unions and the common time estimate | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
 | Additional results for Section 4.3 | For the original three pairings, `E[M_q^(1)]` = 1019.94 for n_z = 1 on {5, 15} and time 2^27.18 and 2^27.87; 1.1 false positives expected in the 10-round run; model bound 0.88 of a pairing n_z = 1 in one structure; about 2^27.8 plaintexts for 90% with n_z = 0 | `model/rho_pairing_c.py`; `model/cpoisson_model.py`; `tools/aggregate_combined.py` | `Codes/model/data/rho_pairing_c.json`; `Codes/model/data/cpoisson_results.txt`, sections (4) and (5); current observed hits in `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt` |
 | Table 10 (Section 5.2) | ACP success probabilities and model predictions; about 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2 text) | `5r_AES_distinguishers/acp_all`; `model/acp_budget_sim.py` (n_z = 1, 0) and `acp_nz2()` in `model/cpoisson_model.py` (n_z = 2) | `Results/5r_AES_distinguishers/acp_all_2p2332.txt`; model values in `Codes/model/data/cpoisson_results.txt`, section (2b) |
 | Section 5.1 text | n_z = 0 with 2^5.4 base structures, 2^23.4 adaptive partner queries and 2^23.7 in total; n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures of about 2^23.65 plaintexts, 2^30.15 in total, with 2^16 q of about 1.2, 0.71 and about 1/89 per base structure | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, sections (2b) and (6) |
@@ -468,9 +468,34 @@ which the fourth pairing and at least one of the first three succeeded.
 `added` counts trials in which only the fourth succeeded. Thus
 `union4 = union3 + added` and `gain_pp = 100 * added / trials`.
 
-#### Estimated costs and false positives in Tables 1 and 9
+#### Predictions in Table 9
 
-The final columns of `paired_summary.csv` use the input sizes in the trial
+All four tests use the same sampled sets, including the fourth test for
+n_z = 2. Cells 0 and 10 are sampled jointly, and cells 5 and 15 separately.
+The single-pairing n_z = 2 experiment in Section 4.2 samples cells 5 and 15
+jointly and has a different retention probability.
+
+The six `pred_` columns give the four individual predictions in paper order,
+followed by the predictions for the first three and all four pairings.
+`compare_table9.py` reads the original model configurations and constants
+from `Codes/model/data/cpoisson_results.json`. It checks the probability
+of retaining two distinct values from each set against `q_prod`, using
+sampling without replacement. For n_z = 2 it evaluates the same compound-
+Poisson model as `cpoisson_model.py`, including the Case 2 group sizes
+by weight. Both predicted unions assume independent success events.
+The observed unions are computed directly from the paired trials.
+
+For `s2633` the predicted probability is 0.016059 for n_z = 2, 0.631259
+for the first three pairings and 0.637181 for all four. The corresponding
+observed proportions are 0.015, 0.631 and 0.638.
+
+#### Cost and false-positive estimates
+
+Tables 1 and 9 share the time estimate. Table 1 reports false-positive
+estimates for two structure sizes. The CSV retains the gains and
+false-positive estimates for all nine sizes as supplementary information.
+
+The cost and false-positive columns of `paired_summary.csv` use the input sizes in the trial
 headers. `plaintexts` is their product. The measured success rates come
 from the trial outcomes.
 
@@ -521,8 +546,8 @@ Run `python3 -B Codes/tools/compare_table9.py DIRECTORY` on that directory.
 
 ### Success-probability model (Sections 3.4, 4.1 to 4.3 and 5)
 
-`Codes/model/` computes the compound-Poisson model of Section 4.2 and every
-model value of the paper.  Run from `Codes/model`, in this order:
+`Codes/model/` implements the compound-Poisson model in Section 4.2.
+After step 5, run `python3 -B Codes/tools/compare_table9.py` from the repository root to reproduce all the predictions in Table 9. Run the following steps from `Codes/model`.
 
 | Step | Command | Time | Writes |
 |---|---|---|---|
@@ -556,7 +581,7 @@ from the committed JSON files in the last digit of a float.  The sections of
 | block "Yan et al.'s CP" | 61.8% on the grid of Yan et al., Poisson 73% (Section 4.2) |
 | (2b) | model column of Table 10 and the ACP of Yan et al. (Section 5.2); 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2); n_z = 0 budget of 2^5.4 base structures, 2^23.4 partner queries, 2^23.7 in total (Section 5.1) |
 | (3) | standard deviations of the count over a full structure and bundle totals (Section 3.4) |
-| (4) | model predictions and false-positive estimates for the first three pairings in Table 9 (Section 4.3); block "data N (proportional grid, one structure) for a target P_find": the size at which the model reaches a target success probability on a proportional grid (Section 4.3: 2^27.82 for 90% with n_z = 0, a pairing n_z = 1 saturates at 0.879; the union reaches 63% at 2^26.33 and exactly 90% at 2^27.00, against 0.904 on the 2^27.02 run grid) |
+| (4) | model predictions for the first three pairings in Table 9 and their supplementary false-positive estimates; block "data N (proportional grid, one structure) for a target P_find": the size at which the model reaches a target success probability on a proportional grid (Section 4.3: 2^27.82 for 90% with n_z = 0, a pairing n_z = 1 saturates at 0.879; the union reaches 63% at 2^26.33 and exactly 90% at 2^27.00, against 0.904 on the 2^27.02 run grid) |
 | (4b) | model predictions for the first three pairings in Table 9 against the original 300-trial measurements with z-scores, largest deviations, time 1.8 N_s, false positives of the 10-round run (Section 4.3) |
 | (5) | saturation bound 0.88 of a pairing n_z = 1 in one structure, measured 0.89 (Section 4.3) |
 | (6) | n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures, 2^30.15 (Section 5.1); at the optimum M = 2^23.655: 2^16 q = 1.24, h = 0.71 and 1/88.8 per base structure (Section 5.1, which rounds M to 2^23.7) |

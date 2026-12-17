@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Validate the 5-round Table 9 replay, compare with the original three
-pairings trial for trial, and report measured success rates, estimated
-costs and random-permutation false-positive probabilities as CSV.
+pairings trial for trial, and report measured and predicted success rates,
+estimated costs and random-permutation false-positive probabilities as CSV.
 
 Inputs are separate from combined/. A replay file can contain any number
 of complete chunks. An incomplete, duplicate, or mismatched run is rejected.
 """
 import argparse
 import csv
+import json
 import math
 import re
 import sys
@@ -22,7 +23,8 @@ HEADER = re.compile(
 COLUMNS = ('group','trials','nz1_0_10','nz1_5_15','nz0','nz2','union3',
            'overlap_with_nz2','added','union4','p_nz2','p_union3','p_union4','gain_pp',
            'plaintexts','log2_time_E','fp3_est','fp4_est','log2_fp3','log2_fp4',
-           'expected_extra_partner_checks')
+           'expected_extra_partner_checks','pred_nz1_0_10','pred_nz1_5_15',
+           'pred_nz0','pred_nz2','pred_union3','pred_union4')
 
 
 def require(ok, message):
@@ -96,7 +98,37 @@ def estimates(grid):
             f'{math.log2(fp3):.9f}', f'{math.log2(fp4):.9f}', f'{extra:.3f}')
 
 
+def table9_predictions():
+    """Use the same product sampling and Case 2 grouping as cpoisson_model.py."""
+    path = Path(__file__).resolve().parents[1] / 'model' / 'data' / 'cpoisson_results.json'
+    model = json.loads(path.read_text(encoding='utf8'))
+    nz2 = model['constants']['2']
+    by_grid = {}
+    for row in model['configs']:
+        grid = tuple(row['grid'])
+        # Cells 5 and 15 are sampled independently in Table 9, including n_z=2.
+        q = math.prod(math.comb(s, 2) / math.comb(n, 2)
+                      for s, n in zip(grid, (65536, 256, 256)))
+        require(len(grid) == 3 and math.isclose(q, row['q'], rel_tol=1e-12),
+                f'{grid}: unexpected retention probability')
+        rate = nz2['mu_b'] * -math.expm1(-nz2['k'] * q)
+        for weight, mean in nz2['eps_by_m'].items():
+            m = int(weight)
+            size = 2 ** (m - 1) * 256 ** (4 - m)
+            rate += mean / size * -math.expm1(-size * q)
+        fourth = -math.expm1(-rate)
+        three = row['P_abc']
+        # The independence assumption is used only for the predicted unions.
+        four = 1 - (1 - three) * (1 - fourth)
+        values = (row['P_a'], row['P_c'], row['P_b'], fourth, three, four)
+        require(grid not in by_grid and all(0 <= p <= 1 for p in values),
+                f'{grid}: duplicate grid or invalid probability')
+        by_grid[grid] = tuple(f'{p:.12f}' for p in values)
+    return by_grid
+
+
 def summarize(replay, grids=None):
+    predictions = table9_predictions()
     if grids is None:
         grids = baseline()[1]
     for g in GROUPS:
@@ -111,7 +143,8 @@ def summarize(replay, grids=None):
         four = sum(any(row[:3]) or row[10]>0 for row in rows)
         require(three+added==four and both+added==d, g+': inconsistent union')
         yield (g,n,a,c,b,d,three,both,added,four, f'{d/n:.6f}',
-               f'{three/n:.6f}',f'{four/n:.6f}',f'{100*added/n:.6f}', *estimates(grids[g]))
+               f'{three/n:.6f}',f'{four/n:.6f}',f'{100*added/n:.6f}', *estimates(grids[g]),
+               *predictions[grids[g]])
 
 
 if __name__=='__main__':
