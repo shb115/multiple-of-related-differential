@@ -1,14 +1,32 @@
-# A Multiple-of Property and Bundle Structure for Related-Differential Distinguishers on 5-Round AES
+# Bundle Structure and Multiple-of Properties for Related-Differential Distinguishers on 5-Round AES
+
+**Authors:** Hanbeom Shin, Donggeun Kwon, Byoungjin Seok, Deukjo Hong, Jaechul Sung, Seokhie Hong, and Dongjae Lee.
 
 Reference implementation and experiment outputs for the paper
-*"A Multiple-of Property and Bundle Structure for Related-Differential
-Distinguishers on 5-Round AES"* (submitted to Designs, Codes and Cryptography).
+*"Bundle Structure and Multiple-of Properties for Related-Differential
+Distinguishers on 5-Round AES"*.
 A preliminary version is available as IACR Cryptology ePrint Archive
 Report 2026/1286 (https://eprint.iacr.org/2026/1286).
 
-All reported counts are unique-quartet counts.  Each quartet is enumerated
-twice as ordered pairs during the collision search, so the C binaries divide
-the raw pair count by two before printing summaries.  Pair search uses
+This repository contains the C and Python code, model inputs and
+outputs, trial logs and aggregate results. The [table index](#paper-tables-and-the-files-that-produce-them)
+links the reported results to the files used to compute them.
+
+For the paired comparison in Table 9, run `python3 -B Codes/tools/compare_table9.py`
+from the repository root. It checks the original counters for all 3,400 trials
+and regenerates the [summary](Results/5r_AES_distinguishers/combined_four/paired_summary.csv).
+At 2^26.33 chosen plaintexts, three pairings succeeded in 631 of 1,000 trials.
+Adding n_z = 2 raised the count to 638 on the same structures. The only other
+increase was at 2^26.05, from 156 to 159 successes in 300 trials.
+
+The full-structure count programs report the number of collisions M_q, counting
+a candidate quartet separately for each inverse diagonal on which both
+ciphertext pairs collide. N_q is the number of distinct valid quartets. They search each of four inverse
+diagonals separately. For each diagonal, a quartet is enumerated twice as
+ordered base/partner pairs, so the C binaries divide the total pair count by
+two. They do not deduplicate quartets found on multiple inverse diagonals.
+The theoretical means labelled E[M_q] use the same counting convention.
+Pair search uses
 direct-addressed linked-list bucketing on the inverse-diagonal value (O(N)),
 and the partner pair is recovered from the index without re-encryption.
 
@@ -21,62 +39,72 @@ Codes/
                           ddt_model.py, table3_rho_m.py, table5_expected_count.py.
   5r_small_AES/           Small-AES (4-bit cells, small-AES key schedule), structure 2^16.
                           count_quartets_nz2 (n_z=2), _nz1 (n_z=1), _nz0 (n_z=0).
+  5r_small_AES_dedup/     Per-structure checks for small-AES collision counts.
   5r_AES_N32/             AES full diagonal structure, N = 2^32.
-                          count_quartets_nz2 (n_z=2), _nz1 (n_z=1), _nz0 (n_z=0).
+                          count_quartets_nz2 (n_z=2), _nz1 (n_z=1), _nz0 (n_z=0);
+                          find_case1_witness_nz2.c and count_quartets_nz2_audit.c.
   5r_AES_distinguishers/  5-round AES CP and ACP distinguishers:
                           cp_nz01 (CP, n_z=0 and n_z=1), cp_nz2 (CP, n_z=2),
                           acp_all (ACP, one pairing per run),
                           cp_nz012, cp_nz012f (CP, the three pairings on one structure).
+                          cp_table9_four (paired five-round comparison in Table 9).
   model/                  Compound-Poisson model of Sections 3.4, 4.1 to 4.3 and 5 (Python):
                           bundle_geometry.py, eps_split.py, rho_pairing_c.py,
                           acp_budget_sim.py, cpoisson_model.py; inputs and outputs in data/.
   table2_search/          Exhaustive check that Table 2 is complete (Section 2.2), with the
-                          trail counts of Lemma 7 and the weights of Table 4:
+                          trail counts of Lemma 6 and the weights of Table 5:
                           lemma7_search.c, run_all.sh.
   tools/                  summarize_counts.py (summary of a count file),
                           aggregate_combined.py (summary of the Section 4.3 runs).
+                          compare_table9.py (trial checks and paired success counts).
 Results/                  Experiment outputs reported in the paper.
-  expected_count/         Tables 3 and 5 (JSON).
+  expected_count/         Tables 3 and 6 (JSON).
   5r_small_AES/           Frequency tables for n_z = 2, 1, 0 (5 and 10 rounds).
-  5r_AES_N32/             Raw per-structure counts for n_z = 2, 1, 0 (5 and 10 rounds).
-  5r_AES_distinguishers/  CP and ACP distinguisher runs of Tables 12 and 14.
-    combined/             Per-chunk runs of cp_nz012 / cp_nz012f for Table 13, their
-                          summary AGGREGATE.txt, and the cross-checks verify_*.txt.
+  5r_small_AES_dedup/     Individual counts, cross-checks and summaries for small-AES.
+  5r_AES_N32/             Raw per-structure counts for n_z = 2, 1, 0 (5 and 10 rounds);
+                          n_z = 2 witness note and full audit of trial 478.
+  5r_AES_distinguishers/  CP and ACP runs for Section 4.2 and Table 10.
+    combined/             Per-chunk runs of cp_nz012 / cp_nz012f for Table 9, their
+                          original AGGREGATE.txt (300 trials), expanded
+                          AGGREGATE_1000.txt, and cross-checks verify_*.txt.
+    combined_four/        Paired five-round logs and paired_summary.csv for Table 9.
   table2_search/          Output of the Table 2 completeness search.
 ```
 
 ## Paper tables and the files that produce them
 
 Paths in the Code column are relative to `Codes/`.
+Filenames, source comments and saved outputs retain earlier numbering. Table 4 lists the cyclic rotations of the differentials in Table 2 used in the proof of Lemma 6. The results formerly split between Sections 3.4.1 and 3.4.2 now appear together in Table 7 of Section 3.4. Table 8 gives the complete small-AES and AES frequency distributions for five and ten rounds.
 
 | Paper | Content | Code | Result |
 |---|---|---|---|
-| Table 1 (Section 1) | rows "Related diff. (three pairings)": model 63% at 2^26.33 CP with time 2^27.18 E and 90% at 2^27.02 CP with time 2^27.87 E, measured 65% and 91% (footnote 2), also stated in the abstract (with the false-positive probability 2^-9.8), Section 1 and Section 6; 61.8% of the model for Yan et al. (footnote 1); the measurements 63.3% and 82.5% of Yan et al. (footnote 3) against the model | `model/cpoisson_model.py`; `tools/aggregate_combined.py` | `Codes/model/data/cpoisson_results.txt`: section (4b), rows 2^26.33 and 2^27.02 (union model, union measured, false positive, time), block "Yan et al.'s CP" and block "Yan et al.'s ACP" of section (2b); `Results/5r_AES_distinguishers/combined/AGGREGATE.txt` (line `P_find` of the union of a, b and c) |
+| Table 1 (Section 1) | three-pairing CP model: 0.6313 at 2^26.33 with time 2^27.18 encryptions and 0.9044 at 2^27.02 with time 2^27.87; current observations: 631/1000 and 273/300; the model for Yan et al. gives 61.8% | `model/cpoisson_model.py`; `tools/aggregate_combined.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; model probabilities, false positives and time: `Codes/model/data/cpoisson_results.txt`, sections (4) and (4b). The measured s2633 column of that saved model output and `AGGREGATE.txt` retain the original 195/300 result for provenance. |
 | Section 2.2 | exhaustive check that Table 2 is complete for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode*.txt` |
-| Lemma 7 (Section 3.1) | trail counts 4(2^w-1), 3(2^w-1) and 2^w-1, checked exhaustively for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode{0,1}.txt`, lines "(unordered triples = Lemma 7 count)" (w = 8: 1020, 765, 255) |
-| Table 4 (Section 3.2) | weights at P/Z_1 and at X_2 of the three base pairs of Families A and B | `table2_search/lemma7_search.c` | the same files, lines "(input zero set: wt_in -> wt_out of MC)": Family A {}: 4 -> 2, {0,2} and {1,3}: 2 -> 3; Family B {0} and {2}: 3 -> 2, {1,3}: 2 -> 4 |
-| Table 3 (Section 2.4) | mean of rho_j over all differences with m nonzero bytes | `expected_count/table3_rho_m.py` | `Results/expected_count/table3_w{4,8}.json` |
-| Table 5 (Section 3.3) | rho-bar(n_z), epsilon(n_z), E[N_q] of Theorem 11 | `expected_count/table5_expected_count.py` | `Results/expected_count/table5_w{4,8}.json` |
-| Tables 6-9 (Section 3.4.1) | small-AES bundles, detection rates, frequency tables (Theorem 10) | `5r_small_AES/count_quartets_nz*` | `Results/5r_small_AES/*.txt` |
-| Table 10 (Section 3.4.1) | AES bundles and detection rates (Theorem 10) | `5r_AES_N32/count_quartets_nz*` | `Results/5r_AES_N32/raw_nz*_*.txt` |
-| Section 3.4.1 text | expected bundles per structure 75.71/256, 59.02/32, 45.05/4; standard deviations 14, 44, 139 (small-AES) and 723, 55 (AES) of the model k T_1 + 8 eps against the measured 15, 47, 143 and 752, 57 (the model values are the `8eps:` values of section (3), not its main `SD model` column, which gives 55.5 for AES n_z = 0; the measured values are the sample standard deviations with ddof = 1, printed as 15.46, 46.83, 143.06, 752.49 and 56.77 by `tools/summarize_counts.py` and to one decimal in section (3)) | `expected_count/table5_expected_count.py`; `model/cpoisson_model.py`; `tools/summarize_counts.py` | `Results/expected_count/table5_w4.json` (`first_term`); `Codes/model/data/cpoisson_results.txt`, section (3); line `std deviation` of `summarize_counts.py` |
-| Table 11 (Section 3.4.2) | small-AES and AES means (Theorem 11) and the random-permutation expected row | the count programs above; `tools/summarize_counts.py` | the result files above; the line `random-perm E[N_q]` of `summarize_counts.py`; `Results/expected_count/table5_w{4,8}.json`, field `E`, for the row "Theorem 11" |
-| Section 3.4.2 text | bundles in the 700 AES structures: 1,461 against 700 T_1/512 = 1,394 for n_z = 1, and 6 against 11 for n_z = 2; the deviations 3.6%, 3.0%, 0.2%, 4.8% and 0.08 follow in one line from the Table 11 means and the E values | `tools/summarize_counts.py`; `model/cpoisson_model.py` | line `bundles` of `summarize_counts.py`; `Codes/model/data/cpoisson_results.txt`, section (3), line "bundles in the 700 AES structures"; field `E` of `Results/expected_count/table5_w{4,8}.json` |
+| Lemma 6 (Section 3.1) | trail counts 4(2^w-1), 3(2^w-1) and 2^w-1, checked exhaustively for 4 <= w <= 8 | `table2_search/lemma7_search.c` (driver `run_all.sh`) | `Results/table2_search/results_mode{0,1}.txt`, lines "(unordered triples = Lemma 7 count)" (w = 8: 1020, 765, 255) |
+| Table 5 (Section 3.2) | weights at P/Z_1 and at X_2 of the three base pairs of Families A and B | `table2_search/lemma7_search.c` | the same files, lines "(input zero set: wt_in -> wt_out of MC)": Family A {}: 4 -> 2, {0,2} and {1,3}: 2 -> 3; Family B {0} and {2}: 3 -> 2, {1,3}: 2 -> 4 |
+| Table 3 (Section 2.4) | mean of rho_j over all differences with m nonzero cells | `expected_count/table3_rho_m.py` | `Results/expected_count/table3_w{4,8}.json` |
+| Table 6 (Section 3.3) | Expected collision counts `E[M_q^(1)]` and `E[M_q^(2)]` for Cases 1 and 2. The 5-round model column in Table 7 gives the sum of the two unrounded expected counts. | `expected_count/table5_expected_count.py` | `Results/expected_count/table5_w{4,8}.json` (`first_term` stores `E[M_q^(1)]`, `eps` stores `E[M_q^(2)]`, and `E` stores their sum) |
+| Tables 7 and 8 (Section 3.4) | small-AES collision-count distributions and success rates; the latent bundle count is not logged | `5r_small_AES/count_quartets_nz*` | `Results/5r_small_AES/*.txt` and [per-structure counts](Results/5r_small_AES_dedup/trial_counts.csv) |
+| Tables 7 and 8 (Section 3.4) | AES collision counts and frequencies by pairing for 5 and 10 rounds. Each line in a raw file records M_q for one structure. The frequencies count structures with each observed M_q. The summary also includes success rates. The latent bundle count is not logged | `5r_AES_N32/count_quartets_nz*` | `Results/5r_AES_N32/raw_nz*_*.txt` |
+| Additional statistics for Section 3.4 | expected bundles per structure 75.71/256, 59.02/32, 45.05/4; standard deviations 14, 44, 139 (small-AES) and 723, 55 (AES) of the model with variance `k E[M_q^(1)] + 8 E[M_q^(2)]` against the measured 15, 47, 143 and 752, 57 (the model values are the `8eps:` values of section (3), not its main `SD model` column, which gives 55.5 for AES n_z = 0; the measured values are the sample standard deviations with ddof = 1, printed as 15.46, 46.83, 143.06, 752.49 and 56.77 by `tools/summarize_counts.py` and to one decimal in section (3)) | `expected_count/table5_expected_count.py`; `model/cpoisson_model.py`; `tools/summarize_counts.py` | `Results/expected_count/table5_w4.json` (`first_term`); `Codes/model/data/cpoisson_results.txt`, section (3); line `std deviation` of `summarize_counts.py` |
+| Table 7 (Section 3.4) | observed mean collision count M_q and expected number of collisions E[M_q] under the model, counted separately for each inverse diagonal; the Random column gives the uniform-permutation expectation | the count programs above; `tools/summarize_counts.py` | the result files above; the line `random-perm model E[M_q]` of `summarize_counts.py`; `Results/expected_count/table5_w{4,8}.json`, field `E` (= E[M_q]), for the 5-round model column |
+| Additional verification for Section 3.4 | `floor(M_q / bundle)` is an upper bound, not a direct bundle measurement. Witnesses and a direct count in trial 478 establish `N_q=M_q`, `sum(A)=6`, and `sum(B)=69` for all 700 AES `n_z=2` structures | `tools/summarize_counts.py`; `5r_AES_N32/find_case1_witness_nz2.c`; `5r_AES_N32/count_quartets_nz2_audit.c`; `model/cpoisson_model.py` | [Quartet and bundle verification](Results/5r_AES_N32/case1_witness_nz2_5r.md); [trial 478 audit](Results/5r_AES_N32/audit_trial_478.tsv); `Codes/model/data/cpoisson_results.txt`, section (3) |
 | Section 4.1 text | a candidate of 5-round AES is valid with probability 2^-62 times 2^10.04, 2^10.02, 2^9.60 for n_z = 2, 1, 0; the mean of rho over all base pairs is 1 to within 10^-5 | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block `constants`, lines "(Section 4.1)" |
-| Table 12 (Section 4.2) | CP success probabilities and model predictions | `5r_AES_distinguishers/cp_nz01`, `cp_nz2`; `model/cpoisson_model.py` | `Results/5r_AES_distinguishers/cp_*.txt`; `Codes/model/data/cpoisson_results.txt`, section (2) |
-| Section 4.2 text | q = 2^-9.98 and 2^-9.61 of the two product grids; all six predictions of Table 12 within 1.4 standard errors; Poisson 0.64 and 0.73 for n_z = 1 more than three standard errors above the measured values; 61.8% of the model on the grid of Yan et al., against 73% for a Poisson count | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "(i)-(iv)", section (2) (columns P_cpois, Poisson, z_cp, z_Poi) and block "Yan et al.'s CP" |
-| Table 13 (Section 4.3) | three pairings on one structure, their union, larger structures, false positives, 10-round run | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | `Results/5r_AES_distinguishers/combined/` (summary in `AGGREGATE.txt`); `Codes/model/data/cpoisson_results.txt`, section (4) for the model columns and false positives and section (4b) for model against measured, z-scores and time |
-| Section 4.3 text | T_1 = 1019.94 of the pairing n_z = 1 on {5, 15}; time 2^27.18 and 2^27.87; 1.1 false positives expected in the 10-round run; bound 0.88 of a pairing n_z = 1 in one structure; predictions within 1.3, 2.3 and 1.7 standard errors (largest absolute z-scores 1.23, 2.26 and 1.65 in section (4b)); about 2^27.8 plaintexts for 90% with n_z = 0 (2^27.821 on the proportional grid; the 2^27.80 run grid of Table 13 gives the model value 0.893), and no 90% for a pairing n_z = 1 in one structure (the model saturates at 0.879) | `model/rho_pairing_c.py`; `model/cpoisson_model.py` | `Codes/model/data/rho_pairing_c.json`; `Codes/model/data/cpoisson_results.txt`, sections (4b) and (5); section (4), block "data N (proportional grid, one structure) for a target P_find" |
-| Table 14 (Section 5.2) | ACP success probabilities and model predictions; about 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2 text) | `5r_AES_distinguishers/acp_all`; `model/acp_budget_sim.py` (n_z = 1, 0) and `acp_nz2()` in `model/cpoisson_model.py` (n_z = 2) | `Results/5r_AES_distinguishers/acp_all_2p2332.txt`; model values in `Codes/model/data/cpoisson_results.txt`, section (2b) |
+| Section 4.2 | CP success probabilities and model predictions | `5r_AES_distinguishers/cp_nz01`, `cp_nz2`; `model/cpoisson_model.py` | `Results/5r_AES_distinguishers/cp_*.txt`; `Codes/model/data/cpoisson_results.txt`, section (2) |
+| Section 4.2 text | q = 2^-9.98 and 2^-9.61 of the two product grids; all six single-pairing predictions within 1.4 standard errors; Poisson 0.64 and 0.73 for n_z = 1 more than three standard errors above the measured values; 61.8% of the model on the grid of Yan et al., against 73% for a Poisson count | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, block "(i)-(iv)", section (2) (columns P_cpois, Poisson, z_cp, z_Poi) and block "Yan et al.'s CP" |
+| Table 9, first three pairings (Section 4.3) | three pairings on one structure, their union and estimated false positives; s2633 uses 1,000 trials, the other rows use 300 | `5r_AES_distinguishers/cp_nz012` (`cp_nz012f`); `tools/aggregate_combined.py`; `model/cpoisson_model.py` | Current measurements: `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt`; model columns and false positives: `Codes/model/data/cpoisson_results.txt`, section (4). Section (4b) of that saved model output contains the original 300-trial measured values and z-scores. |
+| Table 9, four pairings (Section 4.3) | n_z = 2 on the same structures, measured unions of three and four pairings, and their difference | `5r_AES_distinguishers/cp_table9_four` and `tools/compare_table9.py` | `Results/5r_AES_distinguishers/combined_four/part*.txt` and `paired_summary.csv` |
+| Additional results for Section 4.3 | For the original three pairings, `E[M_q^(1)]` = 1019.94 for n_z = 1 on {5, 15} and time 2^27.18 and 2^27.87; 1.1 false positives expected in the 10-round run; model bound 0.88 of a pairing n_z = 1 in one structure; about 2^27.8 plaintexts for 90% with n_z = 0 | `model/rho_pairing_c.py`; `model/cpoisson_model.py`; `tools/aggregate_combined.py` | `Codes/model/data/rho_pairing_c.json`; `Codes/model/data/cpoisson_results.txt`, sections (4) and (5); current observed hits in `Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt` |
+| Table 10 (Section 5.2) | ACP success probabilities and model predictions; about 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2 text) | `5r_AES_distinguishers/acp_all`; `model/acp_budget_sim.py` (n_z = 1, 0) and `acp_nz2()` in `model/cpoisson_model.py` (n_z = 2) | `Results/5r_AES_distinguishers/acp_all_2p2332.txt`; model values in `Codes/model/data/cpoisson_results.txt`, section (2b) |
 | Section 5.1 text | n_z = 0 with 2^5.4 base structures, 2^23.4 adaptive partner queries and 2^23.7 in total; n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures of about 2^23.65 plaintexts, 2^30.15 in total, with 2^16 q of about 1.2, 0.71 and about 1/89 per base structure | `model/cpoisson_model.py` | `Codes/model/data/cpoisson_results.txt`, sections (2b) and (6) |
 
 ## Building
 
 Each C experiment is self-contained under its own `Codes/<exp>/` directory and
 builds with `make`.  Each Makefile sets its own flags: `-O3 -maes -mpclmul
--fopenmp -Wall` for N32, `-O3 -march=native` for the distinguishers
-(`cp_nz012f` uses AES-NI through `common/rmd_aesni.h`), and `-O3 -Wall` for
-small-AES.  The Table 2 search has no Makefile; `run_all.sh` builds it in a
+-fopenmp -Wall` for N32, `-O3 -march=native` for the distinguishers and `-O3 -Wall` for
+small-AES. Both `cp_nz012f` and `cp_table9_four` use AES-NI through
+`common/rmd_aesni.h`. The latter also uses `-std=c11`.  The Table 2 search has no Makefile; `run_all.sh` builds it in a
 temporary directory.  Native Windows builds are intentionally unsupported
 because MinGW-style builds create `.exe` artifacts; build under Linux or WSL.
 
@@ -87,8 +115,8 @@ because MinGW-style builds create `.exe` artifacts; build under Linux or WSL.
 gcc -O3 -march=native Codes/table2_search/lemma7_search.c -o Codes/table2_search/lemma7_search
 ```
 
-The Python scripts need Python 3.8 or later with NumPy (`summarize_counts.py`
-and `aggregate_combined.py` need only the standard library).
+The Python scripts need Python 3.8 or later with NumPy (`summarize_counts.py`,
+`aggregate_combined.py` and `compare_table9.py` need only the standard library).
 
 ## Running
 
@@ -121,20 +149,20 @@ bash Codes/table2_search/run_all.sh <out_dir>                # about 1 minute
 
 `run_all.sh` builds `lemma7_search` in a temporary directory and runs it for
 (w, poly) = (4, 0x13), (5, 0x25), (6, 0x43), (7, 0x83) and (8, 0x11B).  Mode 0
-requires exactly one of `dx`, `dx'`, `dx + dx'` to be zero at every byte of the
+requires exactly one of `dx`, `dx'`, `dx + dx'` to be zero at every cell of the
 input and the output, the form of Table 2; mode 1 requires at least one zero,
 as in Definition 1.  `raw = 1` adds an enumeration without scalar
 normalization as a cross-check (used for w <= 6 in mode 0).  The script writes
 `results_mode0.txt` and `results_mode1.txt` to `<out_dir>`; they agree with
 `Results/table2_search/results_mode{0,1}.txt` except for the timing lines
 (`diff <(grep -vE 'time|wall' a) <(grep -vE 'time|wall' b)`).  The line `set equality: YES`
-means that the solutions found are exactly the scalar multiples of byte
+means that the solutions found are exactly the scalar multiples of cyclic
 rotations of the rows of Table 2, in any of the six orders of `dx`, `dx'` and
 `dx + dx'`, so Table 2 is complete for that w.  For each class of solutions
 the files also give the number of unordered triples, which is the trail count
-of Lemma 7 (`4 x (2^w-1)`, `3 x (2^w-1)` or `1 x (2^w-1)`), and the weights
+of Lemma 6 (`4 x (2^w-1)`, `3 x (2^w-1)` or `1 x (2^w-1)`), and the weights
 `wt_in -> wt_out` of the three differences at the input and the output of
-MixColumns, which are the weights at P/Z_1 and X_2 of Table 4.
+MixColumns, which are the weights at P/Z_1 and X_2 of Table 5.
 
 ### Expected number of valid quartets (Sections 2.4 and 3.3)
 
@@ -164,10 +192,11 @@ with 4-bit cells, the MixColumns matrix `[2,1,1,3]` over GF(2^4) and the
 small-AES key schedule.  The whitening key is the 64-bit master key and the
 round keys follow the key schedule.  (An earlier version of this artifact
 added the master key in every round; the committed results were regenerated
-with the key schedule.)  The programs count the valid quartets of one pairing
-over a full diagonal structure of 2^16 plaintexts and verify the multiple-of
-form `N = 2^{2-n_z}(2^w)^{n_z} A + 8B` at `w = 4` (bundle 256, 32, 4 for
-n_z = 2, 1, 0).  The pairing n_z = 1 of `count_quartets_nz1` is the pairing
+with the key schedule.)  The programs count collisions M_q separately for each inverse diagonal of one pairing over a full diagonal structure of 2^16
+plaintexts. The summary script can check whether M_q has the arithmetic form
+`2^{2-n_z}(2^w)^{n_z} a + 8b`, but this does not identify the latent bundle
+count in the theorem for N_q (`w = 4`; bundle sizes 256, 32, 4 for n_z = 2, 1, 0).
+The pairing n_z = 1 of `count_quartets_nz1` is the pairing
 n_z = 1 on {0, 10} of Yan et al. (base pairs differ at cells 0 and 10,
 partner pairs change cells 5 and 15).
 
@@ -183,11 +212,11 @@ seed 42 for each pairing and each number of rounds.
 ### Full AES, N = 2^32 (Section 3.4)
 
 The programs use the AES-128 key schedule with a fresh random key for every
-structure, count the valid quartets of one pairing over the full diagonal
-structure of 2^32 plaintexts, append one count per structure to `<raw_file>`,
+structure, count collisions M_q separately for each inverse diagonal of one pairing over
+the full diagonal structure of 2^32 plaintexts, append one count per structure to `<raw_file>`,
 and print the cumulative summary.  The pairing n_z = 1 of
 `count_quartets_nz1` is the pairing n_z = 1 on {0, 10} of Yan et al. (base
-pairs differ at bytes 0 and 10, partner pairs change bytes 5 and 15).
+pairs differ at cells 0 and 10, partner pairs change cells 5 and 15).
 
 ```sh
 ./Codes/5r_AES_N32/count_quartets_nz2 <rounds> [test_count] [raw_file] [seed]
@@ -207,6 +236,16 @@ sequence.  The committed files under `Results/5r_AES_N32/` use seed 42:
 | `raw_nz2_10r.txt` | n_z = 2 | 10 | 200 |
 | `raw_nz1_10r.txt` | n_z = 1 | 10 | 100 |
 | `raw_nz0_10r.txt` | n_z = 0 | 10 | 100 |
+
+The original raw files record M_q only. For the 5-round `n_z=2` data,
+an independent Case 1 witness search and a targeted full-structure audit
+establish `N_q=M_q` for all 700 structures, `sum(A)=6`, and `sum(B)=69` in
+`N_q=65,536 A+8B`. See the
+[verification note](Results/5r_AES_N32/case1_witness_nz2_5r.md) for the
+proof, trial indices, reproducibility commands, and the
+[trial 478 audit output](Results/5r_AES_N32/audit_trial_478.tsv). That audit
+used a server with 2.0 TiB RAM and one OpenMP thread. The full
+structure took about 94 minutes to classify.
 
 `test_count` (default 100) is the number of structures added to
 `<raw_file>`; without `raw_file` the counts go to `raw_counts_<rounds>r.txt`
@@ -241,14 +280,15 @@ gcc -O3 -maes -mpclmul -fopenmp -Wall \
 ### 5-Round AES distinguishers (Sections 4 and 5)
 
 `Codes/5r_AES_distinguishers/` holds the chosen-plaintext (CP) and
-adaptively chosen-plaintext (ACP) distinguishers that compare the three
-pairings `n_z = 0, 1, 2` on AES (`w = 8`) with the AES-128 key schedule.
+adaptively chosen-plaintext (ACP) distinguishers that cover the three
+values `n_z = 0, 1, 2` on AES (`w = 8`) with the AES-128 key schedule.
 
 | Program | Setting | Pairings | Paper |
 |---|---|---|---|
 | `cp_nz01` | CP, one fixed structure | n_z=0, n_z=1 on {0,10} | Section 4.2 |
 | `cp_nz2`  | CP, one fixed structure | n_z=2 | Section 4.2 |
 | `cp_nz012` (`cp_nz012f`: AES-NI build; same `T` lines and `# P_find` footer, only the program name in the header line differs) | CP, one fixed structure | n_z=1 on {0,10} (Yan et al.), n_z=1 on {5,15}, n_z=0, and their union | Section 4.3 |
+| `cp_table9_four` | CP, five rounds on the same structure | the same three pairings and n_z=2 | Section 4.3 |
 | `acp_all` | ACP (adaptive queries) | n_z=0, 1, 2 (one per run) | Section 5.2 |
 
 ```sh
@@ -256,6 +296,7 @@ pairings `n_z = 0, 1, 2` on AES (`w = 8`) with the AES-128 key schedule.
 ./cp_nz2    s0 s1 rounds [trials] [seed]        # structure {0,10}=s0 x {5,15}=s1; trials default 100
 ./cp_nz012  s0 s1 s2 rounds trials seed [t_start] [verify]   # trials t_start .. t_start+trials-1
 ./cp_nz012f s0 s1 s2 rounds trials seed [t_start]            # same T lines and footer as cp_nz012 (header names cp_nz012f), faster
+./cp_table9_four group t_start trials                     # same five-round groups, seed 42
 ./acp_all   nz Dexp rounds [trials] [seed]      # ACP, total data complexity 2^Dexp; trials default 200
 ```
 
@@ -274,7 +315,7 @@ counters (base collisions, partner-pair checks, and the per-quartet rate
 | `cp_nz2_2p272.txt`   | CP, n_z=2, one structure of about 2^27.20 plaintexts, 300 trials |
 | `acp_all_2p2332.txt` | ACP, n_z=0/1/2 at data complexities 2^22 and 2^23.32, 300 trials, seed 2024 |
 
-The CP files of Table 12 were produced by
+The CP files for Section 4.2 were produced by
 
 ```sh
 ./cp_nz01 11664 108 108 5 300 42 > cp_nz01_2p27.txt
@@ -306,20 +347,21 @@ single-threaded ACP run of 300 trials takes under a minute for n_z = 1 at
 #### Three pairings on one structure (Section 4.3)
 
 `cp_nz012` extends `cp_nz01` by the pairing n_z = 1 on {5, 15} (base pairs
-that differ at bytes 5 and 15, partner pairs that change bytes 0 and 10) and
+that differ at cells 5 and 15, partner pairs that change cells 0 and 10) and
 reports, per trial, the counts of the three pairings.  In the outputs,
 pairing `a` is n_z = 1 on {0, 10} (Yan et al.), `b` is n_z = 0 and `c` is
-n_z = 1 on {5, 15}; Table 13 lists them in the order a, c, b.  A `T` line
+n_z = 1 on {5, 15}; Table 9 lists them in the order a, c, b.  A `T` line
 reads `T t ca cb cc rawA rawB rawC baseA baseB P2both candC`: the three
 counts, the raw pair counts (twice the counts), the base collisions of the
 pairings a and b (b and c share their base pairs), the number of pairs of
-{0,10} values that differ at both bytes, and the number of (base collision,
+{0,10} values that differ at both cells, and the number of (base collision,
 partner) checks of pairing c.  `cp_nz012` draws keys and plaintexts exactly as
 `cp_nz01`, so with seed 42 its pairings a and b give the results of
 `cp_nz01_2p27.txt` and `cp_nz01_2p272.txt`.
 
-The runs of Table 13 use seed 42, trials 0-299, 5 rounds, and the
-structures below; `r10_s2720` is the 10-round run at 2^27.20.  The chunk
+The original runs of Table 9 use seed 42, trials 0-299, 5 rounds, and the
+structures below. The `s2633` run was extended with trials 300-999 using the
+same trial-index seed rule; `r10_s2720` is the 10-round run at 2^27.20. The chunk
 files are named `<group>_t<first trial>.txt`, where the group `s<100 log2 N>`
 encodes the structure size.
 
@@ -342,24 +384,47 @@ A chunk is one run such as
 ./cp_nz012f 9153 96 96 5 30 42 0 > s2633_t0.txt
 ```
 
-(most chunks request 30 trials, those of `s2702` and `s2720` 60 trials, and
-`r10_s2720` uses `rounds = 10`).  Interrupted chunks were resumed from the
+(most original chunks request 30 trials, those of `s2702` and `s2720` 60 trials,
+and `r10_s2720` uses `rounds = 10`). Interrupted chunks were resumed from the
 next trial index, so a chunk can hold fewer trials than its header requests
-and then has no `# P_find` footer; every group covers the trials 0-299
-exactly once.
+and then has no `# P_find` footer. The original chunks cover trials 0-299
+exactly once for every group. The `s2633` extension covers 300-999 exactly once:
+
+| File | Trial indices | Completed trials | Note |
+|---|---:|---:|---|
+| `s2633_t300.txt` | 300-418 | 119 | The requested 700-trial run was stopped to divide the remaining work; no footer. |
+| `s2633_t419.txt` | 419-564 | 146 | Completed. |
+| `s2633_t565.txt` | 565-709 | 145 | Completed. |
+| `s2633_t710.txt` | 710-854 | 145 | Completed. |
+| `s2633_t855.txt` | 855-999 | 145 | Completed. |
+
+Each trial seeds its pseudorandom generator from `(seed, trial_index)`; the
+split does not change a trial's inputs. The original `AGGREGATE.txt` preserves
+the 300-trial snapshot. The expanded summary is generated separately:
 
 ```sh
-python3 Codes/tools/aggregate_combined.py > Results/5r_AES_distinguishers/combined/AGGREGATE.txt
+python3 Codes/tools/aggregate_combined.py > Results/5r_AES_distinguishers/combined/AGGREGATE_1000.txt
 ```
 
-checks the chunks (headers, trial coverage, raw = 2 x count, footers) and
-writes the measured values of Table 13: `P_find` with standard errors for
+The command checks the chunks (headers, trial coverage, raw = 2 x count,
+footers), requiring 1,000 trials for `s2633` and 300 for the other groups,
+and writes the measurements for the first three pairings in Table 9: `P_find` with standard errors for
 a, b, c and their unions, the count distributions, and the number of trials
-in which two pairings both succeed.  `Codes/model/cpoisson_model.py` reads
-the same chunks through this script for section (4b) of its output.
+in which two pairings both succeed. `Codes/model/cpoisson_model.py` reads
+the same chunks through this script if rerun. Its saved `data/cpoisson_results.txt`
+was generated before the extension and retains the original 300-trial
+measurements in section (4b), while its model probabilities are unchanged.
+Running the aggregator without output redirection prints the same report
+without changing any file. The current `s2633` success counts are a=270/1000,
+b=265/1000, c=315/1000 and union=631/1000 = 0.6310 at 2^26.33 chosen
+plaintexts. The original 300-trial union was 195/300 = 0.6500. The `s2702`
+union remains 273/300 = 0.9100 at 2^27.02. The corresponding model union
+probabilities are 0.6313 and 0.9044 in `Codes/model/data/cpoisson_results.txt`,
+section (4b). The stored logs allow these measurements to be checked without
+rerunning AES.
 
 `combined/verify_r3.txt` and `combined/verify_mask.txt` check the fast counts
-of `cp_nz012` against a brute force written from the plaintext-byte
+of `cp_nz012` against a brute force written from the plaintext-cell
 definitions (8th argument `verify = 1`, small grids only); every `V` line
 (one per trial) ends with `OK`, and every run ends with `VERIFY_ALL_OK` in its
 `# P_find` footer (one run in `verify_r3.txt`, three in `verify_mask.txt`).
@@ -377,6 +442,45 @@ gcc -O3 -march=native -DINVD_MASK=0xFFFF0000u cp_nz012.c aes.c -o cp_nz012_m16 -
 The test builds compare only 8 or 16 bits of the inverse-diagonal value, so
 that collisions occur on these small 4- and 5-round grids.
 
+### Paired comparison of three and four pairings (Table 9)
+
+The nine five-round groups above use the original keys and structures
+(seed 42, trials 0-999 for `s2633` and 0-299 for each other group).
+The fourth pairing tests n_z = 2 on the same plaintexts. Cells {0,10}
+are sampled jointly and cells 5 and 15 separately. Section 4.2 instead
+samples {5,15} jointly for its separate n_z = 2 experiment.
+
+Run the following from the artifact root to check the stored logs.
+
+```sh
+python3 -B Codes/tools/compare_table9.py
+```
+
+The `part*.txt` files in `Results/5r_AES_distinguishers/combined_four/`
+contain complete chunks. Each `T` line appends `cd rawD` to the original
+fields, where `cd` counts collisions for n_z = 2 and `rawD = 2 * cd`.
+The script matches each group and trial index to `combined/`, checks all
+ten original counters and rejects missing or duplicate trials. Its CSV
+output reproduces `paired_summary.csv`. The four individual success counts
+follow the column order in Table 9. `overlap_with_nz2` counts trials in
+which the fourth pairing and at least one of the first three succeeded.
+`added` counts trials in which only the fourth succeeded. Thus
+`union4 = union3 + added` and `gain_pp = 100 * added / trials`.
+The estimates of time and false-positive probability in Section 4.3
+apply to the first three pairings.
+
+To repeat one group on Linux with AES-NI, run the following from the
+artifact root. The arguments are the group, first trial and trial count.
+
+```sh
+make -C Codes/5r_AES_distinguishers cp_table9_four
+Codes/5r_AES_distinguishers/cp_table9_four s2633 0 1000 > s2633.txt
+```
+
+For a full replay, collect the output for all nine groups in a separate
+directory as `.txt` files. Chunks can be split at any trial boundary.
+Run `python3 -B Codes/tools/compare_table9.py DIRECTORY` on that directory.
+
 ### Success-probability model (Sections 3.4, 4.1 to 4.3 and 5)
 
 `Codes/model/` computes the compound-Poisson model of Section 4.2 and every
@@ -385,8 +489,8 @@ model value of the paper.  Run from `Codes/model`, in this order:
 | Step | Command | Time | Writes |
 |---|---|---|---|
 | 1 | `python3 bundle_geometry.py` (defaults: 40 bundles, 4000 draws) | about 2 minutes | `data/bundle_geometry.json` (bundle geometry, h_geom) |
-| 2 | `python3 eps_split.py` | more than 5 minutes | `data/eps_split.json` (epsilon(n_z) split by the weight m) |
-| 3 | `python3 rho_pairing_c.py` (default n = 1000) | about 80 seconds | `data/rho_pairing_c.json` (T_1 of the pairing n_z = 1 on {5, 15}) |
+| 2 | `python3 eps_split.py` | more than 5 minutes | `data/eps_split.json` (`E[M_q^(2)]` split by the weight m) |
+| 3 | `python3 rho_pairing_c.py` (default n = 1000) | about 80 seconds | `data/rho_pairing_c.json` (`E[M_q^(1)]` for the pairing n_z = 1 on {5, 15}) |
 | 4 | `python3 acp_budget_sim.py` (default 40000 trials) | about 5 seconds | `data/acp_budget_sim.json` (budget-limited ACP of `acp_all`) |
 | 5 | `python3 cpoisson_model.py` | a few seconds | `data/cpoisson_results.txt` and `.json` |
 
@@ -408,14 +512,14 @@ from the committed JSON files in the last digit of a float.  The sections of
 
 | Section of `cpoisson_results.txt` | Paper |
 |---|---|
-| `(i)-(iv)` | inclusion probability q of the product grids of Table 12 (Section 4.2: 2^-9.98 at 2^27.02 and 2^-9.61 at 2^27.20), q of the A_0 x A_1 grids of Yan et al., and the per-member q and the bundle-hit probability h of one ACP base structure for n_z = 1 and 0 (used by the ACP model of section (2b)) |
-| `constants` | T_1, epsilon and mu_b of Table 5 and Theorem 11; T_1 = 1019.94 of the pairing n_z = 1 on {5, 15} (Section 4.3); the Section 4.1 factors over 2^-62 and the mean rho over the base pairs |
-| (2) Table 12 | model column of Table 12 (P_cpois), the Poisson column and the z-scores (Section 4.2: all six predictions within 1.33 standard errors; Poisson 0.64 and 0.73 for n_z = 1 at z = -3.85 and -3.56) |
+| `(i)-(iv)` | inclusion probability q of the product grids (Section 4.2: 2^-9.98 at 2^27.02 and 2^-9.61 at 2^27.20), q of the A_0 x A_1 grids of Yan et al., and the per-member q and the bundle-hit probability h of one ACP base structure for n_z = 1 and 0 (used by the ACP model of section (2b)) |
+| `constants` | `E[M_q^(1)]`, `E[M_q^(2)]` and the corresponding mean bundle count mu_b for the pairings in Table 6. For the pairing n_z = 1 on {5, 15} (Section 4.3), `E[M_q^(1)]` = 1019.94. The output also gives the Section 4.1 factors over 2^-62 and the mean rho over the base pairs. |
+| (2) | single-pairing model estimates (P_cpois), the Poisson column and the z-scores (Section 4.2: all six predictions within 1.33 standard errors; Poisson 0.64 and 0.73 for n_z = 1 at z = -3.85 and -3.56) |
 | block "Yan et al.'s CP" | 61.8% on the grid of Yan et al., Poisson 73% (Section 4.2) |
-| (2b) Table 14 | model column of Table 14 and the ACP of Yan et al. (Section 5.2); 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2); n_z = 0 budget of 2^5.4 base structures, 2^23.4 partner queries, 2^23.7 in total (Section 5.1) |
-| (3) | standard deviations of the count over a full structure (Section 3.4.1); bundle totals of Section 3.4.2 |
-| (4) | model columns and false positives of Table 13 (Section 4.3); block "data N (proportional grid, one structure) for a target P_find": the size at which the model reaches a target success probability on a proportional grid (Section 4.3: 2^27.82 for 90% with n_z = 0, a pairing n_z = 1 saturates at 0.879; the union reaches 63% at 2^26.33 and exactly 90% at 2^27.00, against 0.904 on the 2^27.02 run grid) |
-| (4b) | Table 13 model against measured with z-scores, largest deviations, time 1.8 N_s, false positives of the 10-round run (Section 4.3) |
+| (2b) | model column of Table 10 and the ACP of Yan et al. (Section 5.2); 2^16.6 adaptive swaps for n_z = 2 at 2^23.32 (Section 5.2); n_z = 0 budget of 2^5.4 base structures, 2^23.4 partner queries, 2^23.7 in total (Section 5.1) |
+| (3) | standard deviations of the count over a full structure and bundle totals (Section 3.4) |
+| (4) | model predictions and false-positive estimates for the first three pairings in Table 9 (Section 4.3); block "data N (proportional grid, one structure) for a target P_find": the size at which the model reaches a target success probability on a proportional grid (Section 4.3: 2^27.82 for 90% with n_z = 0, a pairing n_z = 1 saturates at 0.879; the union reaches 63% at 2^26.33 and exactly 90% at 2^27.00, against 0.904 on the 2^27.02 run grid) |
+| (4b) | model predictions for the first three pairings in Table 9 against the original 300-trial measurements with z-scores, largest deviations, time 1.8 N_s, false positives of the 10-round run (Section 4.3) |
 | (5) | saturation bound 0.88 of a pairing n_z = 1 in one structure, measured 0.89 (Section 4.3) |
 | (6) | n_z = 2 in the ACP setting: 1.7% at 2^26.5, 89 base structures, 2^30.15 (Section 5.1); at the optimum M = 2^23.655: 2^16 q = 1.24, h = 0.71 and 1/88.8 per base structure (Section 5.1, which rounds M to 2^23.7) |
 
@@ -427,13 +531,12 @@ python3 Codes/tools/summarize_counts.py Results/5r_small_AES/5r_nz0.txt   --nz 0
 ```
 
 prints the number of structures, the mean with its standard error, the
-sample standard deviation, the detection rate `Pr[N_q >= 1]`, the number of
-structures with at least one bundle, the sum of floor(N_q / bundle) (the
-number of bundles when the 8B part of every count is below the bundle size,
-as for the AES files with n_z = 1 and 2; not for n_z = 0), the number of
-counts that are not multiples of 8 or do not have the form `bundle * A + 8B`,
-and the expected count of a random permutation over a full diagonal
-structure (the "random, expected" row of Table 11), to be compared with the
+sample standard deviation, the success rate `Pr[M_q >= 1]`, the number of
+structures with `M_q >= bundle`, and the sum of `floor(M_q / bundle)` as a
+count-derived upper bound on the latent bundle count A (A was not logged separately), the number of
+M_q counts that are not multiples of 8 or do not have the arithmetic form `bundle * a + 8b`,
+and the expected number of collisions for a random permutation over a full diagonal
+structure (the Random column of Table 7), to be compared with the
 mean of a 10-round file.
 
 ## Tested platform

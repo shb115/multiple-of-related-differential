@@ -2,21 +2,21 @@
  * count_quartets_nz1.c
  * AES-128 valid-quartet count of the pairing n_z = 1 on {0,10}: base pair
  * (P^0, P^2) in a Family-A quartet of Table 4 (the pairing of Yan et al.).
- * Standard-AES
+ * AES
  * (w = 8) counterpart of 5r_small_AES/count_quartets_nz1.c, built on the
  * 2^32 array + linked-list bucketing engine of
  * 5r_AES_N32/count_quartets_nz2.c.
  *
  * n_z = 1 is the Family-A pairing whose base pair is 2-active on bytes
  * {0,10} and equal on {5,15}; this is the pairing underlying the
- * Yan-Tan-Qi distinguisher.  Counts valid quartets per trial over a full
- * structure of 2^STRUCT_BITS plaintexts (default 2^32; AES-NI + OpenMP),
- * verifying the n_z = 1 instance of Theorem 10 (multiple-of property) on the full AES:
- *      N = 2^{2-n_z}(2^w)^{n_z} A + 8B = 2 * 2^8 A + 8B = 512 A + 8B
- *   (w = 8, n_z = 1), i.e. the bundle size is 2^{2-1}(2^8)^1 = 512.
+ * Yan-Tan-Qi distinguisher. Counts collisions over inverse diagonals as
+ * M_q per trial over a full structure of 2^STRUCT_BITS plaintexts
+ * (default 2^32; AES-NI + OpenMP). Theorem 10 concerns distinct quartets:
+ * N_q = 512 A + 8B (w = 8, n_z = 1), with bundle size 512.
+ * This program does not deduplicate across inverse diagonals.
  * Paper: Table 10 (Section 3.4.1) and the AES column of Table 11 (Section 3.4.2),
  * from Results/5r_AES_N32/raw_nz1_{5,10}r.txt; Codes/tools/summarize_counts.py prints
- * the mean, the detection rate and the sample standard deviation quoted in Section 3.4.1.
+ * the mean, the fraction of structures with M_q >= 1, and the sample standard deviation quoted in Section 3.4.1.
  *
  * Index encoding (identical to count_quartets_nz2.c):
  *   idx = byte0 | byte10<<BB | byte5<<2BB | byte15<<3BB,   BB = STRUCT_BITS/4
@@ -30,10 +30,10 @@
  *   partner pair (i0^g, i1^g) : g a 2-active offset on {5,15}
  *                           (g = g5<<2BB | g15<<3BB, g5,g15 in 1..2^BB-1).
  * Valid when BOTH pairs collide (zero difference) on the SAME inverse
- * diagonal.  Each unique quartet is enumerated twice (once with (i0,i1) as
+ * diagonal. For each diagonal, a quartet is enumerated twice (once with (i0,i1) as
  * base pair, once with the partner pair as base -- the {5,15} offset is a
- * fixed-point-free involution), so the raw pair count is halved, matching
- * count_quartets_nz2.c and the paper's unique-quartet convention.
+ * fixed-point-free involution), so the raw pair count is halved. A quartet
+ * valid on multiple diagonals still contributes to M_q multiple times.
  *
  * Number of partner offsets per base pair: (2^BB - 1)^2 = 65025 at BB = 8.
  * Expected work per trial ~ 2-3x count_quartets_nz2.c (extra offset loop).
@@ -163,7 +163,8 @@ static uint64_t run_single_trial(Element *struct_arr,
             }
         }
     }
-    /* Each unique quartet is enumerated twice; halve to match Theorem 10 (multiple-of property). */
+    /* Halve the two base/partner enumerations per diagonal. There is no
+     * cross-diagonal deduplication: the result is M_q, not distinct N_q. */
     return count / 2;
 }
 

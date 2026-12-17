@@ -7,6 +7,7 @@
 #             structure, with their union (Section 4.3); cp_nz012f is a faster AES-NI build
 #             with the same T lines and footer (only the program name in the header line
 #             differs)
+#   cp_table9_four: paired replay of the nine five-round groups in Table 9
 #
 # Build:   make
 #
@@ -23,7 +24,7 @@
 #                                     #   args: s0 s1 s2 rounds trials seed [t_start]
 #                                     #   (cp_nz012: same T lines and footer, adds [verify] after t_start)
 #
-# Set rounds=10 for the random-permutation baseline.
+# For programs with a rounds argument, set rounds=10 for the random-permutation baseline.
 
 CC      = gcc
 CFLAGS  = -O3 -march=native
@@ -33,7 +34,7 @@ ifeq ($(OS),Windows_NT)
 $(error Run this artifact from WSL/Linux. Native Windows builds create .exe artifacts and are intentionally unsupported.)
 endif
 
-all: cp_nz01 cp_nz2 acp_all cp_nz012 cp_nz012f
+all: cp_nz01 cp_nz2 acp_all cp_nz012 cp_nz012f cp_table9_four
 
 cp_nz01: cp_nz01.c aes.c aes.h
 	$(CC) $(CFLAGS) cp_nz01.c aes.c -o $@ $(LDLIBS)
@@ -50,7 +51,10 @@ cp_nz012: cp_nz012.c aes.c aes.h
 cp_nz012f: cp_nz012f.c aes.c aes.h ../common/rmd_aesni.h
 	$(CC) $(CFLAGS) cp_nz012f.c aes.c -o $@ $(LDLIBS)
 
+cp_table9_four: cp_table9_four.c aes.c aes.h ../common/rmd_aesni.h
+	$(CC) $(CFLAGS) -std=c11 cp_table9_four.c aes.c -o $@ $(LDLIBS)
+
 clean:
-	rm -f cp_nz01 cp_nz2 acp_all cp_nz012 cp_nz012f cp_nz012_m8 cp_nz012_m16
+	rm -f cp_nz01 cp_nz2 acp_all cp_nz012 cp_nz012f cp_table9_four cp_nz012_m8 cp_nz012_m16
 
 .PHONY: all clean

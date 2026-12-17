@@ -2,11 +2,10 @@
  * count_quartets_nz2.c
  * Small-AES valid-quartet count of the pairing with base pair (P^0, P^1) in a
  * Family-A quartet of Table 4 (n_z = 2; base pair 4-active on all nibbles
- * {0,5,10,15}).  Counts valid quartets per trial
- * over a structure of 2^16 plaintexts and verifies the n_z = 2 instance
- * of the multiple-of property (Theorem 10 of the paper),
- *      N = 2^{2-n_z}(2^w)^{n_z} A + 8B = 256 A + 8B   (w = 4, n_z = 2),
- * i.e. the bundle size is 2^{2-2}(2^4)^2 = 256.
+ * {0,5,10,15}). Counts collisions over inverse diagonals as M_q per trial
+ * over a structure of 2^16 plaintexts. Theorem 10 concerns distinct
+ * quartets: N_q = 256 A + 8B (w = 4, n_z = 2), with bundle size 256.
+ * This program does not deduplicate across inverse diagonals.
  * Paper: Table 6 and Table 7 (Section 3.4.1) and the small-AES column of
  * Table 11 (Section 3.4.2), from Results/5r_small_AES/{5r,10r}_nz2.txt.
  *
@@ -152,9 +151,10 @@ static uint64_t run_single_trial(Element *struct_arr,
             }
         }
     }
-    /* Each unique quartet is enumerated twice (once with (P^0,P^1) as base
-     * pair, once with the swap pair (P^2,P^3) as base); halve to obtain
-     * the unique-quartet count, matching Theorem 10 of the paper. */
+    /* For each inverse diagonal, each valid quartet is reached twice
+     * (base/partner roles). Halving removes only that duplication. A quartet
+     * valid on several inverse diagonals still contributes once per
+     * diagonal, so the result is M_q, not distinct N_q. */
     return mixture_count / 2;
 }
 

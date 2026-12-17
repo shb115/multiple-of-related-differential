@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Validate the 5-round Table 9 replay, compare with the original three
+pairings trial for trial, and print an exact, paired summary as CSV.
+
+Inputs are separate from combined/. A replay file can contain any number
+of complete chunks. An incomplete, duplicate, or mismatched run is rejected.
+"""
+import argparse
+import csv
+import re
+import sys
+from pathlib import Path
+from aggregate_combined import read_chunk
+
+ROOT = Path(__file__).resolve().parents[2] / 'Results' / '5r_AES_distinguishers'
+GROUPS = ('s2605','s2633','s2671','s2702','s2720','s2760','s2780','s2800','s2830')
+HEADER = re.compile(
+    r'# cp_table9_four (s\d+) s0=(\d+) s1=(\d+) s2=(\d+) '
+    r'rounds=5 seed=42 t_start=(\d+) trials=(\d+)')
+COLUMNS = ('group','trials','nz1_0_10','nz1_5_15','nz0','nz2','union3',
+           'overlap_with_nz2','added','union4','p_nz2','p_union3','p_union4','gain_pp')
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def baseline():
+    """Check the original chunks, including completed prefixes of resumed jobs."""
+    old, grids = {}, {}
+    for group in GROUPS:
+        n = 1000 if group == 's2633' else 300
+        for path in sorted((ROOT/'combined').glob(group+'_t*.txt')):
+            first = int(path.stem.split('_t')[-1])
+            hdr, trials, _ = read_chunk(str(path), first)
+            args = hdr[1]
+            grid = tuple(map(int, args[1:4]))
+            require(args[6]=='5' and args[8]=='42' and grid == grids.setdefault(group, grid),
+                    str(path)+': unexpected grid, seed or round count')
+            for t,row in trials.items():
+                key = group,t
+                require(key not in old and 0 <= t < n, f'{key}: duplicate or out of range')
+                old[key] = row
+        require(all((group,t) in old for t in range(n)), group+': incomplete baseline')
+    return old,grids
+
+
+def match(files, complete=True):
+    old, grids = baseline()
+    replay = {}
+    for path in files:
+        with Path(path).open(encoding='ascii') as f:
+            for line in f:
+                h = HEADER.fullmatch(line.strip())
+                require(h is not None, f'{path}: invalid header {line!r}')
+                g = h[1]
+                grid = tuple(map(int,h.groups()[1:4]))
+                start, n = int(h[5]),int(h[6])
+                require(g in grids and grid==grids[g] and n>0, f'{path}: invalid run {g}')
+                for t in range(start,start+n):
+                    key = g,t
+                    fields = f.readline().split()
+                    require(len(fields)==14 and fields[0]=='T' and int(fields[1])==t,
+                            f'{path}: expected {key} and 12 counters')
+                    row = tuple(map(int,fields[2:]))
+                    require(key not in replay and key in old, f'{key}: duplicate or unknown trial')
+                    require(row[:10]==old[key], f'{key}: original counters differ {row[:10]} vs {old[key]}')
+                    require(min(row)>=0 and row[11]==2*row[10], f'{key}: bad count')
+                    replay[key]=row
+    if complete:
+        require(old.keys()==replay.keys(), f'Expected all {len(old)} trials, got {len(replay)}')
+    return replay
+
+
+def summarize(replay):
+    for g in GROUPS:
+        rows = [v for (group,t),v in replay.items() if group==g]
+        if not rows:
+            continue
+        n = len(rows)
+        a,c,b,d = (sum(row[i]>0 for row in rows) for i in (0,2,1,10))
+        three = sum(any(row[:3]) for row in rows)
+        both = sum(any(row[:3]) and row[10]>0 for row in rows)
+        added = sum(not any(row[:3]) and row[10]>0 for row in rows)
+        four = sum(any(row[:3]) or row[10]>0 for row in rows)
+        require(three+added==four and both+added==d, g+': inconsistent union')
+        yield (g,n,a,c,b,d,three,both,added,four, f'{d/n:.6f}',
+               f'{three/n:.6f}',f'{four/n:.6f}',f'{100*added/n:.6f}')
+
+
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('directory',nargs='?',type=Path,default=ROOT/'combined_four')
+    args = parser.parse_args()
+    matched = match(sorted(args.directory.glob('*.txt')))
+    writer = csv.writer(sys.stdout,lineterminator='\n')
+    writer.writerow(COLUMNS)
+    writer.writerows(summarize(matched))

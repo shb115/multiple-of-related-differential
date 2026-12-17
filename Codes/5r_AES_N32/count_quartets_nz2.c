@@ -2,15 +2,15 @@
  * count_quartets_nz2.c
  * AES-128 valid-quartet count of the pairing with base pair (P^0, P^1) in a
  * Family-A quartet of Table 4 (n_z = 2; base pair 4-active on all bytes
- * {0,5,10,15}).  Counts valid quartets per trial
+ * {0,5,10,15}). Counts collisions over inverse diagonals as M_q per trial
  * over a full structure of 2^STRUCT_BITS plaintexts (default 2^32;
- * AES-NI + OpenMP).  Used for the n_z = 2 instance of Theorem 10 (multiple-of property)
- * verification on the full AES (Section 3.4.1 of the paper), with
- *      N = 2^{2-n_z}(2^w)^{n_z} A + 8B = 65536 A + 8B   (w = 8, n_z = 2),
- * i.e. the bundle size is 2^{2-2}(2^8)^2 = 65536.
+ * AES-NI + OpenMP). Theorem 10 concerns the distinct-quartet count
+ * N_q = 65536 A + 8B (w = 8, n_z = 2), with bundle size 65536.
+ * This program does not deduplicate a quartet that is valid on more than
+ * one inverse diagonal, so its output need not equal N_q.
  * Paper: Table 10 (Section 3.4.1) and the AES column of Table 11 (Section 3.4.2),
  * from Results/5r_AES_N32/raw_nz2_{5,10}r.txt; Codes/tools/summarize_counts.py prints
- * the mean, the detection rate and the sample standard deviation quoted in Section 3.4.1.
+ * the mean, the fraction of structures with M_q >= 1, and the sample standard deviation quoted in Section 3.4.1.
  *
  * Implementation notes:
  *   - Pair search uses direct-addressed linked-list bucketing on the
@@ -150,9 +150,10 @@ static uint64_t run_single_trial(Element *struct_arr,
             }
         }
     }
-    /* Each unique quartet is enumerated twice (once with (P^0,P^1) as base
-     * pair, once with the swap pair (P^2,P^3) as base); halve to obtain
-     * the unique-quartet count, matching Theorem 10 of the paper. */
+    /* For each inverse diagonal, each valid quartet is reached twice
+     * (base/partner roles). Halving removes only that duplication. A quartet
+     * valid on several inverse diagonals still contributes once per
+     * diagonal, so the result is M_q, not distinct N_q. */
     return count / 2;
 }
 

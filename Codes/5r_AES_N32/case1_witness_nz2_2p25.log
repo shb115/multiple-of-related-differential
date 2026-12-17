@@ -1,0 +1,26 @@
+MEMORY records=671088640 bytes entries=268435456 bytes scratch=268435456 bytes
+TRIAL 195 seed=780373691 samples=2^25 mk=22042852c34a3cd7031e3edf5d12eeb1 base_pt=9d2a24eb9812571a8b22ec1c54124037
+TRIAL 195 encrypted 0.092s
+TRIAL 195 d=0 collisions=128934 valid=0 elapsed=0.562s
+TRIAL 195 d=1 collisions=129184 valid=0 elapsed=0.496s
+WITNESS trial=195 d=2 indices=a921214b,26ea83f1,a92183f1,26ea214b base_diag=5f19c855 partner_diag=2bf0c473 X2_inactive=2 collisions=48138 valid=1 elapsed=1.582s
+TRIAL 330 seed=3510894321 samples=2^25 mk=079efd0823018e021836d280b69e8501 base_pt=9db4246fd3a15b1b089e327ca30ef6a7
+TRIAL 330 encrypted 0.076s
+WITNESS trial=330 d=0 indices=c973d54c,f2bad452,c973d452,f2bad54c base_diag=01e444f2 partner_diag=31ada58d X2_inactive=2 collisions=953 valid=1 elapsed=0.412s
+TRIAL 344 seed=3390718605 samples=2^25 mk=83e44d755173f53248c3104449b3896d base_pt=77325c357fa0bda6a8e509cc9e4d6ef0
+TRIAL 344 encrypted 0.075s
+WITNESS trial=344 d=0 indices=fc9cab57,4f22be7e,fc9cbe7e,4f22ab57 base_diag=0de2d5f5 partner_diag=e23f5df6 X2_inactive=2 collisions=7078 valid=1 elapsed=0.384s
+TRIAL 354 seed=2960796679 samples=2^25 mk=d9e2258390eec942f92a05b5cea813a0 base_pt=7d15fe288fb7ed30dd242f7771c80a6e
+TRIAL 354 encrypted 0.075s
+WITNESS trial=354 d=0 indices=914ec687,f67105d9,914e05d9,f671c687 base_diag=0f972d51 partner_diag=67767a6d X2_inactive=2 collisions=7825 valid=1 elapsed=0.505s
+TRIAL 618 seed=2504491145 samples=2^25 mk=9134db1e03151c914e4c39c172290e94 base_pt=ff6aaf781b5859d752a0195820f23edb
+TRIAL 618 encrypted 0.073s
+TRIAL 618 d=0 collisions=128552 valid=0 elapsed=0.790s
+TRIAL 618 d=1 collisions=128536 valid=0 elapsed=0.790s
+WITNESS trial=618 d=2 indices=aa728e2f,18bbd050,aa72d050,18bb8e2f base_diag=052167d5 partner_diag=7a4b237e X2_inactive=2 collisions=2588 valid=1 elapsed=2.296s
+TRIAL 660 seed=887999333 samples=2^25 mk=56a9d4740d552d23fad77a72d7d00c81 base_pt=9389f88c25d2c72d139edf55c15bb408
+TRIAL 660 encrypted 0.594s
+TRIAL 660 d=0 collisions=129179 valid=0 elapsed=0.996s
+TRIAL 660 d=1 collisions=129274 valid=0 elapsed=0.917s
+WITNESS trial=660 d=2 indices=e72740a2,bfe15d48,e7275d48,bfe140a2 base_diag=069c0a3e partner_diag=10a440fb X2_inactive=2 collisions=3344 valid=1 elapsed=3.387s
+SUMMARY found=6/6

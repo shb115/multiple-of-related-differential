@@ -2,10 +2,10 @@
  * count_quartets_nz0.c
  * Small-AES valid-quartet count of the pairing with base pair (P^0, P^3) in a
  * Family-B quartet of Table 4 (n_z = 0), base pair active on nibbles {5,15}.
- * Counts valid quartets per trial over a structure of 2^16 plaintexts and
- * thereby verifies the n_z = 0 instance of the multiple-of property (Theorem 10 of the paper),
- *      N = 2^{2-n_z}(2^w)^{n_z} A + 8B = 4A + 8B   (w = 4, n_z = 0),
- * i.e. the bundle size is 2^{2-0}(2^4)^0 = 4.
+ * Counts collisions over inverse diagonals as M_q per trial over a
+ * structure of 2^16 plaintexts. Theorem 10 concerns distinct quartets:
+ * N_q = 4A + 8B (w = 4, n_z = 0), with bundle size 4.
+ * This program does not deduplicate across inverse diagonals.
  * Paper: Table 6 and Table 9 (Section 3.4.1) and the small-AES column of
  * Table 11 (Section 3.4.2), from Results/5r_small_AES/{5r,10r}_nz0.txt.
  *
@@ -18,8 +18,9 @@
  *   base    : (i, jP, kP), (i, jQ, kQ)     same i, differ in both j and k
  *   partner : (i', jP, kQ), (i', jQ, kP)   other i', byte-15 cross-swapped
  * Valid when both pairs collide (zero difference) on the SAME inverse
- * diagonal.  Each quartet is enumerated twice (base / partner i-slice roles),
- * so the raw pair count is halved, matching the convention of count_quartets_nz2.c.
+ * diagonal. Each quartet is enumerated twice per diagonal (base/partner
+ * i-slice roles), so the raw pair count is halved. A quartet valid on
+ * multiple diagonals still contributes multiple times.
  *
  * Usage:
  *   ./count_quartets_nz0 <rounds> [test_count] [seed]
@@ -123,6 +124,7 @@ static uint64_t run_single_trial(Element *arr, SV *sv,
             }
         }
     }
+    /* Pair-role division only; no cross-diagonal deduplication (M_q). */
     return count / 2;
 }
 

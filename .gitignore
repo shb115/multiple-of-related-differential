@@ -11,6 +11,10 @@ Codes/5r_AES_distinguishers/cp_nz2
 Codes/5r_AES_distinguishers/acp_all
 Codes/5r_AES_distinguishers/cp_nz012
 Codes/5r_AES_distinguishers/cp_nz012f
+Codes/5r_AES_distinguishers/cp_table9_four
+Codes/5r_small_AES_dedup/count_quartets_nz[012]
+Codes/5r_AES_N32/count_quartets_nz2_audit
+Codes/5r_AES_N32/find_case1_witness_nz2
 Codes/5r_AES_distinguishers/cp_nz012_m*
 Codes/table2_search/lemma7_search
 
